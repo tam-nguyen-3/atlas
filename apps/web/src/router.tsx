@@ -20,6 +20,8 @@ import type { Session } from "./lib/session";
 import { AuthScreen } from "./auth-screen";
 import { Browse } from "./browse";
 import { Profile } from "./profile";
+import { Onboarding } from "./onboarding";
+import { onboardingRedirect } from "./lib/onboarding-validation";
 import { ContributionProvider } from "./components/contribution";
 import { AccountMenu } from "./components/account-menu";
 import {
@@ -138,7 +140,11 @@ function ProtectedLayout() {
       });
   }, [signedOut, navigationStatus, returnTo, router]);
   useEffect(() => {
-    document.title = `${location.pathname === "/profile" ? "My profile" : (links.find((link) => link.to === location.pathname)?.label ?? "Atlas")} · Minerva Atlas`;
+    const titles: Record<string, string> = {
+      "/profile": "My profile",
+      "/welcome": "Welcome",
+    };
+    document.title = `${titles[location.pathname] ?? links.find((link) => link.to === location.pathname)?.label ?? "Atlas"} · Minerva Atlas`;
   }, [location.pathname]);
   if (me.isError)
     return (
@@ -164,7 +170,8 @@ function ProtectedLayout() {
       </Frame>
     );
   return (
-    <Frame authenticated>
+    // Navigation appears once onboarding is complete.
+    <Frame authenticated={me.data.onboarded}>
       <ContributionProvider key={me.data.id}>
         <Outlet />
       </ContributionProvider>
@@ -238,6 +245,15 @@ const protectedRoute = createRoute({
         search: { returnTo: safeReturnTo(location.href) },
         replace: true,
       });
+    const target = onboardingRedirect(profile.onboarded, location.pathname);
+    if (target === "/welcome")
+      return redirect({
+        to: "/welcome",
+        search: { returnTo: safeReturnTo(location.href) },
+        replace: true,
+      });
+    if (target === "/browse")
+      return redirect({ to: "/browse", search: {}, replace: true });
   },
   component: ProtectedLayout,
   pendingComponent: () => (
@@ -275,6 +291,11 @@ const agentRoute = createRoute({
     />
   ),
 });
+const welcomeRoute = createRoute({
+  getParentRoute: () => protectedRoute,
+  path: "/welcome",
+  component: Onboarding,
+});
 const profileRoute = createRoute({
   getParentRoute: () => protectedRoute,
   path: "/profile",
@@ -305,6 +326,7 @@ export function createAppRouter(session: Session) {
         discoverRoute,
         agentRoute,
         profileRoute,
+        welcomeRoute,
       ]),
     ]),
     context: { session },

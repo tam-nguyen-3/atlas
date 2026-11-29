@@ -758,6 +758,73 @@ nav {
   margin-top: 26px;
   text-align: center;
 }
+/* Onboarding reuses the auth panel. */
+.onboarding-progress {
+  font-size: 14px;
+  margin: 6px 0 10px;
+}
+.onboarding h1 {
+  scroll-margin-top: 24px;
+}
+.onboarding h1:focus {
+  outline: none;
+}
+.onboarding-form {
+  margin-top: 28px;
+}
+.onboarding-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.onboarding-cities {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+.onboarding-city {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+.onboarding-city:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.onboarding-city input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.onboarding-city input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.onboarding-cities[aria-invalid="true"] .onboarding-city {
+  border-color: var(--danger);
+}
+.onboarding-cities:disabled .onboarding-city {
+  cursor: default;
+}
+.onboarding-welcome-line {
+  margin-top: 14px;
+  font-size: 18px;
+  color: var(--foreground);
+}
+.onboarding-signout-error {
+  max-width: 440px;
+  margin: -56px auto 40px;
+}
 .request-state {
   min-height: 240px;
   padding: 60px 0;

@@ -9,6 +9,7 @@ import {
   type CreateInsight,
   type UpdateInsight,
   type UpdateProfile,
+  type CompleteOnboarding,
 } from "@atlas/shared";
 import { z } from "zod";
 import { atlasError, ClientError, networkError } from "./errors";
@@ -66,6 +67,8 @@ export function createApiClient(
       request("/me", profileSchema, signal, false),
     updateProfile: (values: UpdateProfile, signal?: AbortSignal) =>
       request("/me", profileSchema, signal, true, "PATCH", values),
+    completeOnboarding: (values: CompleteOnboarding, signal?: AbortSignal) =>
+      request("/me/onboarding", profileSchema, signal, true, "POST", values),
     createInsight: (values: CreateInsight, signal?: AbortSignal) =>
       request("/insights", insightDetailSchema, signal, true, "POST", values),
     updateInsight: (id: string, values: UpdateInsight, signal?: AbortSignal) =>
