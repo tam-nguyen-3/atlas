@@ -38,6 +38,14 @@ test("creates a user with a credential account", async () => {
   ).toBe(true);
 });
 
+test("the seeded user has already finished onboarding", async () => {
+  await seedTestUser(db, credentials);
+
+  const [user] = await db.select().from(users);
+
+  expect(user?.onboardedAt).toBeInstanceOf(Date);
+});
+
 test("re-running keeps one user and one account, with the latest password", async () => {
   await seedTestUser(db, credentials);
   await seedTestUser(db, { ...credentials, password: "another-password" });

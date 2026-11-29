@@ -40,6 +40,10 @@ export const users = pgTable(
     displayName: text("display_name").notNull(),
     cohort: text("cohort"),
     avatarUrl: text("avatar_url"),
+    // The private current rotation city, chosen during onboarding.
+    currentCityId: uuid("current_city_id").references(() => cities.id),
+    // Null until the user finishes onboarding; backfilled for earlier users.
+    onboardedAt: timestamptz("onboarded_at"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

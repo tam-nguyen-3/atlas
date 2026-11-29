@@ -50,7 +50,7 @@ export async function seedDemoContent(
     await tx.insert(categories).values(CATEGORIES).onConflictDoNothing();
     await tx
       .insert(users)
-      .values(DEMO_AUTHORS)
+      .values(DEMO_AUTHORS.map((author) => ({ ...author, onboardedAt: now })))
       .onConflictDoNothing({ target: users.id });
     const cityRows = await tx.select().from(cities);
     const categoryRows = await tx.select().from(categories);
