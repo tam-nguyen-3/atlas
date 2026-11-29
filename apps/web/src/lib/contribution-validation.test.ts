@@ -47,6 +47,20 @@ test("profile trims display name and clears cohort without weakening server rule
     profileFormSchema.parse({ displayName: " Ada ", cohort: " " }),
   ).toEqual({ displayName: "Ada", cohort: null });
   expect(
+    profileFormSchema.parse({
+      displayName: "Ada",
+      cohort: "",
+      currentCitySlug: "",
+    }),
+  ).toEqual({ displayName: "Ada", cohort: null, currentCitySlug: null });
+  expect(
+    profileFormSchema.parse({
+      displayName: "Ada",
+      cohort: "",
+      currentCitySlug: "tokyo",
+    }).currentCitySlug,
+  ).toBe("tokyo");
+  expect(
     profileFormSchema.parse({ displayName: "Ada", cohort: " M27 " }).cohort,
   ).toBe("M27");
   for (const patch of [

@@ -52,6 +52,36 @@ export const test = base.extend<{
 });
 export { expect };
 
+/** Creates a fresh account through the real form; lands on /welcome. */
+export async function signUp(page: Page, name: string, email: string) {
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByLabel("University email").fill(email);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill("browser-password-123");
+  await page
+    .getByLabel("Confirm password", { exact: true })
+    .fill("browser-password-123");
+  await page
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
+  await expect(page.getByText("Step 1 of 2")).toBeVisible();
+}
+/** Skips class, chooses a city, and leaves the welcome screen. */
+export async function completeOnboarding(
+  page: Page,
+  city = { name: "Tokyo", country: "Japan" },
+) {
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await page
+    .getByRole("radio", { name: `${city.name} · ${city.country}` })
+    .check();
+  await page.getByRole("button", { name: "Finish" }).click();
+  await page
+    .getByRole("button", { name: `Start exploring ${city.name}` })
+    .click();
+}
+
 export async function openAccountMenu(page: Page) {
   const trigger = page.getByRole("button", { name: /^Account menu for / });
   if (!(await trigger.isVisible()))

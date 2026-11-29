@@ -4,7 +4,7 @@ This file provides project guidance to Codex and other coding agents working in 
 
 ## Current state
 
-Minerva Atlas is a sign-in-only knowledge-sharing platform for Minerva University students, organised around rotation cities. The database and core APIs are implemented, along with frontend authentication, protected navigation, browsing/search, insight details and upvotes, contribution/action menus, and profile editing with My insights. See [docs/plan.md](docs/plan.md) for current progress and remaining work. The [contribution review map](docs/design/contribution-verification.md#review-map) identifies the key files, core changes, and review priorities for the latest slice. The [walkthrough seed review map](docs/design/walkthrough-seed-verification.md#review-map) covers the local demo dataset. Google Places remains in Phase 6; user visual review is pending.
+Minerva Atlas is a sign-in-only knowledge-sharing platform for Minerva University students, organised around rotation cities. The database and core APIs are implemented, along with frontend authentication, protected navigation, browsing/search, insight details and upvotes, contribution/action menus, profile editing with My insights, and first-run onboarding (class and private rotation city, with a welcome screen). See [docs/plan.md](docs/plan.md) for current progress and remaining work. The [onboarding review map](docs/design/onboarding-verification.md#review-map) identifies the key files, core changes, and review priorities for the latest slice; the [contribution review map](docs/design/contribution-verification.md#review-map) covers the previous one. The [walkthrough seed review map](docs/design/walkthrough-seed-verification.md#review-map) covers the local demo dataset. Google Places remains in Phase 6; user visual review is pending.
 
 ## Navigation
 
@@ -16,6 +16,7 @@ Before editing `apps/api` or `apps/web`, read the relevant package guide: [API](
 | Feed/detail queries and voting | `apps/web/src/lib/insights.ts` |
 | Insight creation, editing, deletion, and action menus | `apps/web/src/components/contribution.tsx` and `apps/web/src/components/insight-menu.tsx` |
 | Profile editing and My insights | `apps/web/src/profile.tsx` |
+| Onboarding gate, steps, and welcome | `apps/web/src/onboarding.tsx` and `apps/web/src/lib/onboarding-validation.ts` |
 | Frontend session handling | `apps/web/src/lib/session.ts` |
 | API insight behavior | `apps/api/src/insights/` |
 | Request/response contracts | `packages/shared/src/` |

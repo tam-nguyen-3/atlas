@@ -33,6 +33,23 @@ describe("city preferences", () => {
     expect(resolveCity("tokyo", options, storage)).toBe("tokyo");
     expect(() => rememberCity("tokyo", storage)).not.toThrow();
   });
+  it("uses the profile's rotation city when nothing else is chosen", () => {
+    localStorage.clear();
+    expect(resolveCity(undefined, options, undefined, "tokyo")).toBe("tokyo");
+  });
+  it("prefers a remembered city over the rotation city", () => {
+    localStorage.setItem(CITY_STORAGE_KEY, "general");
+    expect(resolveCity(undefined, options, undefined, "tokyo")).toBe("general");
+  });
+  it("ignores an unknown rotation city", () => {
+    localStorage.clear();
+    expect(resolveCity(undefined, options, undefined, "removed")).toBe(
+      "san-francisco",
+    );
+    expect(resolveCity(undefined, options, undefined, null)).toBe(
+      "san-francisco",
+    );
+  });
   it("persists explicit selections, including General", () => {
     rememberCity("general");
     expect(localStorage.getItem(CITY_STORAGE_KEY)).toBe("general");

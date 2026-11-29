@@ -1,24 +1,43 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import type { Profile as ProfileData } from "@atlas/shared";
 import { useServices } from "./lib/app-context";
 import { profileFormSchema } from "./lib/contribution-validation";
+import { rememberCity } from "./lib/city";
 import { feedOptions } from "./lib/insights";
 import { errorMessage, isCancellation } from "./lib/errors";
 import { profileSearchSchema } from "./lib/browse-state";
 import { Button } from "./components/ui/button";
 import { Input } from "./components/ui/input";
+import { AccessibleSelect } from "./components/ui/select";
 import { RequestState } from "./components/ui/request-state";
 import { useUnsavedChanges } from "./components/ui/unsaved-changes";
 import { InsightRows, InsightPagination } from "./components/insight-list";
 import { InsightDialog } from "./components/insight-dialog";
 
+// Radix Select items can't use an empty value.
+const NO_CITY = "none";
+function formValues(profile: ProfileData) {
+  return {
+    displayName: profile.displayName,
+    cohort: profile.cohort ?? "",
+    currentCitySlug: profile.currentCity?.slug ?? "",
+  };
+}
 function ProfileForm({ profile }: { profile: ProfileData }) {
   const session = useServices();
+  const cities = useQuery({
+    queryKey: ["cities", profile.id],
+    queryFn: ({ signal }) => session.api.getCities(signal),
+  });
+  const cityOptions = [
+    { slug: NO_CITY, name: "Not set" },
+    ...(cities.data ?? (profile.currentCity ? [profile.currentCity] : [])),
+  ];
   const [failure, setFailure] = useState<unknown>();
   const [saved, setSaved] = useState(false);
   const lock = useRef(false);
@@ -28,10 +47,7 @@ function ProfileForm({ profile }: { profile: ProfileData }) {
     z.output<typeof profileFormSchema>
   >({
     resolver: zodResolver(profileFormSchema),
-    defaultValues: {
-      displayName: profile.displayName,
-      cohort: profile.cohort ?? "",
-    },
+    defaultValues: formValues(profile),
   });
   const busy = form.formState.isSubmitting;
   const unsaved = useUnsavedChanges(form.formState.isDirty, busy, "page");
@@ -40,8 +56,9 @@ function ProfileForm({ profile }: { profile: ProfileData }) {
       form.reset({
         displayName: profile.displayName,
         cohort: profile.cohort ?? "",
+        currentCitySlug: profile.currentCity?.slug ?? "",
       });
-  }, [profile.displayName, profile.cohort, form]);
+  }, [profile.displayName, profile.cohort, profile.currentCity?.slug, form]);
   async function submit(values: z.output<typeof profileFormSchema>) {
     if (lock.current) return;
     lock.current = true;
@@ -67,10 +84,12 @@ function ProfileForm({ profile }: { profile: ProfileData }) {
       void session.queryClient.invalidateQueries({
         queryKey: ["insight", profile.id],
       });
-      form.reset({
-        displayName: updated.displayName,
-        cohort: updated.cohort ?? "",
-      });
+      if (
+        updated.currentCity &&
+        updated.currentCity.slug !== profile.currentCity?.slug
+      )
+        rememberCity(updated.currentCity.slug);
+      form.reset(formValues(updated));
       setSaved(true);
     } catch (error) {
       if (!isCancellation(error)) setFailure(error);
@@ -122,7 +141,7 @@ function ProfileForm({ profile }: { profile: ProfileData }) {
         </div>
         <div>
           <label htmlFor="cohort">
-            Cohort <span className="muted">(optional)</span>
+            Class <span className="muted">(optional)</span>
           </label>
           <Input
             id="cohort"
@@ -137,7 +156,27 @@ function ProfileForm({ profile }: { profile: ProfileData }) {
           >
             {form.formState.errors.cohort
               ? "Use M followed by two digits, for example M27."
-              : "For example, M27. Leave blank to clear your cohort."}
+              : "For example, M27. Leave blank to clear your class."}
+          </p>
+        </div>
+        <div>
+          <span className="field-label">Current rotation city</span>
+          <Controller
+            control={form.control}
+            name="currentCitySlug"
+            render={({ field }) => (
+              <AccessibleSelect
+                label="Current rotation city"
+                value={field.value || NO_CITY}
+                options={cityOptions}
+                onValueChange={(value) =>
+                  field.onChange(value === NO_CITY ? "" : value)
+                }
+              />
+            )}
+          />
+          <p className="field-help muted">
+            Atlas opens on this city. Other students don’t see it.
           </p>
         </div>
         <div className="form-feedback">
@@ -157,10 +196,7 @@ function ProfileForm({ profile }: { profile: ProfileData }) {
             disabled={!form.formState.isDirty || busy}
             onClick={() =>
               unsaved.guard(() => {
-                form.reset({
-                  displayName: profile.displayName,
-                  cohort: profile.cohort ?? "",
-                });
+                form.reset(formValues(profile));
                 setFailure(undefined);
               })
             }

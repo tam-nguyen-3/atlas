@@ -1210,8 +1210,28 @@ nav {
   margin-top: 24px;
 }
 .atlas-form label,
+.atlas-form .field-label,
 .multi-selection legend {
   font-weight: 600;
+}
+.atlas-form .field-label {
+  display: block;
+  margin-bottom: 6px;
+}
+/* In forms, the select matches text inputs rather than the city heading. */
+.atlas-form .select-trigger {
+  width: 100%;
+  min-height: 44px;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: inherit;
+  letter-spacing: normal;
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  padding: 10px 14px;
+}
+.atlas-form .select-trigger:hover {
+  color: inherit;
 }
 .atlas-form .input {
   width: 100%;

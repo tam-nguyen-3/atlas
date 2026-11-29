@@ -225,6 +225,21 @@ Completed locally on 2026-11-07: all 241 tests and 94 browser checks passed (47 
 - [x] Test preservation, database guards, transaction rollback, and authenticated browsing/search/ownership behavior
 - [x] Run local seed, verify walkthrough API flows, and record results in [verification notes](design/walkthrough-seed-verification.md)
 
+## Onboarding
+
+Design: [onboarding design](superpowers/specs/2026-11-28-onboarding-design.md). Sign-up still collects the display name, because Better Auth requires a name. Onboarding adds class and current rotation city, and has no avatar until media upload exists.
+
+### Agent
+- [x] Add private `current_city_id` and `onboarded_at` to users, backfilling existing accounts, and expose `onboarded`/`currentCity` on `/api/me`
+- [x] Add `POST /api/me/onboarding` and rotation-city edits through `PATCH /api/me`, rejecting unknown slugs without changes
+- [x] Gate protected routes on onboarding with a `/welcome` flow: class, then rotation city, then a welcome showing the city's local time
+- [x] Default Browse to the rotation city after URL and remembered city, and edit it in My profile ("Cohort" relabelled "Class")
+- [x] Cover API, component, and browser behavior, and record results in [verification notes](design/onboarding-verification.md)
+
+### You
+- [ ] Run `pnpm db:migrate` against your local and production databases (migration `0003_onboarding`)
+- [ ] Review the onboarding screens and the welcome copy on desktop and mobile
+
 ## Phase 6: Google Places
 
 ### You

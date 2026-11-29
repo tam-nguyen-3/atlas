@@ -117,3 +117,13 @@ test("pagination includes boundaries and nearby pages without an unbounded list"
   expect(pageNumbers(1, 3)).toEqual([1, 2, 3]);
   expect(pageNumbers(50, 100)).toEqual([1, "gap", 49, 50, 51, "gap", 100]);
 });
+
+test("Browse falls back to the rotation city without a URL or remembered city", () => {
+  expect(normalizeBrowseSearch({}, cities, categories, "tokyo").city).toBe(
+    "tokyo",
+  );
+  expect(
+    normalizeBrowseSearch({ city: "general" }, cities, categories, "tokyo")
+      .city,
+  ).toBe("general");
+});
