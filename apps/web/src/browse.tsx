@@ -127,7 +127,6 @@ export function Browse() {
     <section aria-labelledby="browse-heading">
       <div className="browse-heading">
         <div>
-          <p className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
           <h1
             id="browse-heading"
             className="sr-only"
@@ -149,6 +148,12 @@ export function Browse() {
             {state.city === "general"
               ? "Good advice, wherever your rotation takes you."
               : "Local knowledge. Shared by Minervans."}
+            {feed.data && " · "}
+            <span className="result-count" role="status">
+              {feed.data
+                ? `${feed.data.total.toLocaleString("en")} ${feed.data.total === 1 ? "insight" : "insights"}`
+                : ""}
+            </span>
           </p>
         </div>
         <Button
@@ -224,14 +229,6 @@ export function Browse() {
             {category.name}
           </Button>
         ))}
-      </div>
-      <div className="feed-caption">
-        <span>FROM THE COMMUNITY</span>
-        <span role="status">
-          {feed.data
-            ? `${feed.data.total.toLocaleString("en")} ${feed.data.total === 1 ? "insight" : "insights"}`
-            : ""}
-        </span>
       </div>
       {state.q && state.city !== "general" && (
         <p className="search-scope muted">

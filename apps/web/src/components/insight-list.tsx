@@ -14,6 +14,10 @@ export function InsightRows({
 }) {
   const location = useRouterState({ select: (state) => state.location });
   const to = location.pathname === "/profile" ? "/profile" : "/browse";
+  const remember = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey)
+      open(event.currentTarget);
+  };
   return (
     <div className="insight-feed">
       {items.map((insight) => (
@@ -39,27 +43,29 @@ export function InsightRows({
               state={{ atlasInsightOrigin: location.href }}
               resetScroll={false}
               preload={false}
-              onClick={(event) => {
-                if (
-                  !event.ctrlKey &&
-                  !event.metaKey &&
-                  !event.shiftKey &&
-                  !event.altKey
-                )
-                  open(event.currentTarget);
-              }}
+              tabIndex={-1}
+              onClick={remember}
             >
               {insight.title && <h2>{insight.title}</h2>}
               <p className="insight-prose">{insight.bodyPreview}</p>
-              <span className="read-insight">
+            </Link>
+            <InsightActions insight={insight}>
+              <Link
+                className="read-insight"
+                to={to}
+                search={{ ...location.search, insight: insight.id }}
+                state={{ atlasInsightOrigin: location.href }}
+                resetScroll={false}
+                preload={false}
+                onClick={remember}
+              >
                 Read insight
                 <span className="sr-only">
                   {" "}
                   by {insight.author.displayName}
                 </span>
-              </span>
-            </Link>
-            <InsightActions insight={insight} />
+              </Link>
+            </InsightActions>
           </div>
         </article>
       ))}

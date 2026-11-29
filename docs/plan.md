@@ -214,6 +214,7 @@ Completed locally on 2026-11-07: all 241 tests and 94 browser checks passed (47 
 - [x] Run formatting checks, lint, type checks, tests, and build
 
 ### You
+- [ ] Review the denser Browse layout (tighter header, filters and feed rows; vote and "Read insight" on one line; eyebrow and community caption removed) on desktop and mobile
 - [ ] Review the app shell and feed early against the wireframes, including the gold accent, supporting palette, typography, and responsive layout
 - [ ] Review all completed flows on desktop and mobile, including screens without wireframes, and give feedback
 

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { InsightDetail, InsightFeedItem } from "@atlas/shared";
 import { ArrowUp, MapPin } from "lucide-react";
 import { Button } from "./ui/button";
@@ -29,7 +30,13 @@ export function InsightMetadata({ insight }: { insight: Insight }) {
   );
 }
 
-export function InsightActions({ insight }: { insight: Insight }) {
+export function InsightActions({
+  insight,
+  children,
+}: {
+  insight: Insight;
+  children?: ReactNode;
+}) {
   const mutation = useVote(insight.id);
   const count =
     "placeCount" in insight ? insight.placeCount : insight.places.length;
@@ -53,6 +60,7 @@ export function InsightActions({ insight }: { insight: Insight }) {
             {count} {count === 1 ? "place" : "places"}
           </span>
         )}
+        {children}
       </div>
       {failed && (
         <div className="vote-feedback">

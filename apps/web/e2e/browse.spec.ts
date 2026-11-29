@@ -117,7 +117,10 @@ test("numbered pagination, URL normalization, and out-of-range correction", asyn
   await expect(page.getByText("21–22 of 22 insights")).toBeVisible();
   await page.getByRole("button", { name: "Previous", exact: true }).click();
   await expect(page.getByRole("article")).toHaveCount(20);
-  const lastLink = page.getByRole("article").last().getByRole("link");
+  const lastLink = page
+    .getByRole("article")
+    .last()
+    .getByRole("link", { name: /^Read insight/ });
   await lastLink.scrollIntoViewIfNeeded();
   const scroll = await page.evaluate(() => window.scrollY);
   expect(scroll).toBeGreaterThan(0);
@@ -164,7 +167,9 @@ test("details preserve filters, scroll, focus, refresh, direct entry, and histor
     places: [{ googlePlaceId: "browser-place-reference" }],
   });
   await page.goto("/browse?city=tokyo&category=food");
-  const link = row(page, "Shareable advice").getByRole("link");
+  const link = row(page, "Shareable advice").getByRole("link", {
+    name: /^Read insight/,
+  });
   await link.focus();
   const scroll = await page.evaluate(() => window.scrollY);
   await link.click();
@@ -210,7 +215,9 @@ test("vote failures, duplicate prevention, shared counts, and top-sort refresh",
   const insight = await create(page, { title: "Vote on this" });
   await create(page, { title: "Newer advice" });
   await page.goto("/browse?city=tokyo&sort=top");
-  await row(page, "Vote on this").getByRole("link").click();
+  await row(page, "Vote on this")
+    .getByRole("link", { name: /^Read insight/ })
+    .click();
   const dialog = page.getByRole("dialog");
   let fail = true;
   let release!: () => void;
@@ -260,7 +267,9 @@ test("vote failures, duplicate prevention, shared counts, and top-sort refresh",
   await expect(
     row(page, "Vote on this").getByRole("button", { name: "Upvote insight" }),
   ).toHaveText("0");
-  await row(page, "Vote on this").getByRole("link").click();
+  await row(page, "Vote on this")
+    .getByRole("link", { name: /^Read insight/ })
+    .click();
   await expect(
     dialog.getByRole("button", { name: "Upvote insight" }),
   ).toHaveText("0");
@@ -281,7 +290,9 @@ test("feed and detail loading, retry, empty, missing, and session expiry", async
   await page.route(`**/api/insights/${insight.id}`, (route) =>
     route.fulfill({ status: 503, json: {} }),
   );
-  await row(page, "Retry advice").getByRole("link").click();
+  await row(page, "Retry advice")
+    .getByRole("link", { name: /^Read insight/ })
+    .click();
   await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
     "unavailable",
   );
@@ -370,7 +381,9 @@ for (const width of [375, 1440]) {
       path: info.outputPath(`feed-${width}.png`),
       fullPage: true,
     });
-    const link = page.getByRole("article").getByRole("link");
+    const link = page
+      .getByRole("article")
+      .getByRole("link", { name: /^Read insight/ });
     await link.focus();
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog");

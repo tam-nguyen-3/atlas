@@ -266,7 +266,10 @@ test("My insights spans cities, uses shared details, and corrects pagination aft
   await page.goto("/profile?page=2");
   await expect(page.getByRole("article")).toHaveCount(1);
   const lastTitle = await page.getByRole("article").getAttribute("aria-label");
-  await page.getByRole("article").getByRole("link").click();
+  await page
+    .getByRole("article")
+    .getByRole("link", { name: /^Read insight/ })
+    .click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -370,7 +373,10 @@ test("non-authors only see Copy link, including in details", async ({
       .click();
     await expect(other.getByRole("menuitem")).toHaveText(["Copy link"]);
     await other.keyboard.press("Escape");
-    await other.getByRole("article").getByRole("link").click();
+    await other
+      .getByRole("article")
+      .getByRole("link", { name: /^Read insight/ })
+      .click();
     await other
       .getByRole("dialog")
       .getByRole("button", { name: "Insight actions" })
@@ -413,7 +419,10 @@ for (const width of [375, 1440])
     await expect(
       page.getByRole("button", { name: "Create insight", exact: true }),
     ).toBeFocused();
-    await page.getByRole("article").getByRole("link").click();
+    await page
+      .getByRole("article")
+      .getByRole("link", { name: /^Read insight/ })
+      .click();
     await page
       .getByRole("dialog")
       .getByRole("button", { name: "Insight actions" })
