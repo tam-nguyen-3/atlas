@@ -18,4 +18,4 @@ The frontend skill's strict audit reports three `affordance.actionless-button` f
 
 ## Remaining work
 
-All visible content is development sample content. Search, category filtering, contributions, and voting are intentionally disabled with preview explanations. The live API client, authentication, actual feed, detail modals, and CRUD belong to subsequent Phase 5 steps. Google Places remains Phase 6. Backend behavior and contracts are unchanged.
+All visible content is development sample content. Search, category filtering, contributions, and voting are intentionally disabled with preview explanations. The live API client, authentication, actual feed, detail modals, and CRUD belong to subsequent Phase 5 steps. Google Places remains Phase 7. Backend behavior and contracts are unchanged.
