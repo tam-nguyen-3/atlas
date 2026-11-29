@@ -67,7 +67,7 @@ export function createAuth(
           throw new APIError("BAD_REQUEST", {
             code: "FIELD_NOT_ALLOWED",
             message:
-              "Set your name at sign-up; cohort can be updated in your profile. Avatars are not supported.",
+              "Set your name at sign-up; class and city are set during onboarding. Avatars are not supported.",
           });
         }
         return Promise.resolve();
