@@ -21,12 +21,26 @@ Completed locally on 2026-11-28. Design: [onboarding design](../superpowers/spec
 | `pnpm format:check` | Pass (repository files) |
 | `pnpm lint` | Pass |
 | `pnpm typecheck` | Pass |
-| `pnpm test` | 289 tests in 23 files passed |
+| `pnpm test` | 291 tests in 23 files passed |
 | `pnpm smoke:api` | Pass |
-| `pnpm test:web:browser` | 49 passed in development and 49 in production preview |
+| `pnpm test:web:browser` | 50 passed in development and 50 in production preview |
 | `pnpm build` | Pass |
 
-Screenshots were reviewed at 390px and 1280px for the class step, the city step, the welcome screen and My profile. The onboarding spec runs axe on the class step and the welcome screen with no violations.
+Screenshots were reviewed at 390px and 1280px for the class step, the city step, the welcome screen and My profile. The onboarding spec runs axe on the class step, the city step with its validation error showing, and the welcome screen, with no violations.
+
+## Final review
+
+A fresh reviewer checked the whole branch and found nothing Critical. Two items were fixed, each with a test written and seen to fail first:
+- Validation errors now move focus to the class field or the first city, and the city choices are an `aria-required` radio group (DESIGN.md: "focuses the first invalid field").
+- Reloading `/welcome` after finishing now goes to the original destination, such as a shared insight, instead of plain Browse.
+
+Deferred minor items:
+- A shared link is still lost if a student signs out mid-onboarding or clicks the wordmark.
+- The profile city select stays enabled during a save.
+- In a narrow race, `rememberCity` can store a city when the `/me` identity check fails.
+- My profile shows no inline error when cities fail to load.
+- No test applies the migration backfill to existing rows.
+- The onboarding sign-out alert uses a negative margin.
 
 ## Review map
 

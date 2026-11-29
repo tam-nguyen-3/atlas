@@ -1,5 +1,6 @@
 import { cohortSchema } from "@atlas/shared";
 import { z } from "zod";
+import { safeReturnTo } from "./auth-validation";
 
 /** The class step: blank means no class. */
 export const classFormSchema = z
@@ -7,13 +8,17 @@ export const classFormSchema = z
   .transform(({ cohort }) => ({ cohort: cohort.trim() || null }))
   .pipe(z.object({ cohort: cohortSchema }));
 
-/** Keeps students who haven't onboarded on /welcome, and everyone else off it. */
+/**
+ * Keeps students who haven't onboarded on /welcome, and sends everyone else
+ * from /welcome to their original destination (Browse by default).
+ */
 export function onboardingRedirect(
   onboarded: boolean,
   pathname: string,
-): "/welcome" | "/browse" | null {
+  returnTo?: unknown,
+): string | null {
   if (!onboarded) return pathname === "/welcome" ? null : "/welcome";
-  return pathname === "/welcome" ? "/browse" : null;
+  return pathname === "/welcome" ? safeReturnTo(returnTo) : null;
 }
 
 /**

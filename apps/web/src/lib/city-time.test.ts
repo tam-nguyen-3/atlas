@@ -18,6 +18,15 @@ test.each([
     expect(onboardingRedirect(onboarded, pathname)).toBe(target);
   },
 );
+test("an onboarded student reloading /welcome keeps their original destination", () => {
+  const shared =
+    "/browse?city=tokyo&insight=21ce2102-80a6-48db-8d30-93f810fb4321";
+  expect(onboardingRedirect(true, "/welcome", shared)).toBe(shared);
+  expect(onboardingRedirect(true, "/welcome", "https://evil.com")).toBe(
+    "/browse",
+  );
+  expect(onboardingRedirect(false, "/browse", shared)).toBe("/welcome");
+});
 
 const tokyoEvening = new Date("2026-11-28T12:14:00Z");
 

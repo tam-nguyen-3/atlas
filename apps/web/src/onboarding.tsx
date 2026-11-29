@@ -74,6 +74,8 @@ export function OnboardingFlow({
   const lock = useRef(false);
   const mounted = useRef(true);
   const heading = useRef<HTMLHeadingElement>(null);
+  const classInput = useRef<HTMLInputElement>(null);
+  const firstCity = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     mounted.current = true;
@@ -88,7 +90,10 @@ export function OnboardingFlow({
   function continueFrom(value: string) {
     const result = classFormSchema.safeParse({ cohort: value });
     setCohortError(!result.success);
-    if (!result.success) return;
+    if (!result.success) {
+      classInput.current?.focus();
+      return;
+    }
     setCohort(result.data.cohort);
     setStep("city");
   }
@@ -96,6 +101,7 @@ export function OnboardingFlow({
     if (lock.current) return;
     if (!citySlug) {
       setCityError(true);
+      firstCity.current?.focus();
       return;
     }
     lock.current = true;
@@ -149,6 +155,7 @@ export function OnboardingFlow({
               Class <span className="muted">(optional)</span>
             </label>
             <Input
+              ref={classInput}
               id="onboarding-cohort"
               value={cohortText}
               onChange={(event) => setCohortText(event.target.value)}
@@ -194,14 +201,17 @@ export function OnboardingFlow({
         >
           <fieldset
             className="onboarding-cities"
+            role="radiogroup"
+            aria-label="Current rotation city"
+            aria-required="true"
             disabled={busy}
             aria-describedby="onboarding-city-help"
             aria-invalid={cityError}
           >
-            <legend className="sr-only">Current rotation city</legend>
-            {cities.map((city) => (
+            {cities.map((city, index) => (
               <label key={city.slug} className="onboarding-city">
                 <input
+                  ref={index === 0 ? firstCity : undefined}
                   type="radio"
                   name="currentCity"
                   value={city.slug}

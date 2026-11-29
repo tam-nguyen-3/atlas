@@ -98,7 +98,21 @@ test("an invalid class keeps the student on the class step", () => {
     ).toBeInTheDocument();
     expect(screen.getByText("Step 1 of 2")).toBeInTheDocument();
     expect(save).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^Class/)).toHaveFocus();
   });
+});
+
+test("finishing without a city moves focus to the city choices", async () => {
+  setup();
+  fireEvent.click(screen.getByRole("button", { name: "Skip for now" }));
+  fireEvent.click(screen.getByRole("button", { name: "Finish" }));
+  await screen.findByText("Choose the city you’re living in.");
+  expect(
+    screen.getByRole("radio", { name: "San Francisco · United States" }),
+  ).toHaveFocus();
+  expect(
+    screen.getByRole("radiogroup", { name: "Current rotation city" }),
+  ).toHaveAttribute("aria-invalid", "true");
 });
 
 test("a city is required before finishing", async () => {

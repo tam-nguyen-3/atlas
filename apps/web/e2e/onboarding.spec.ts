@@ -30,6 +30,16 @@ test("new students onboard, are welcomed to their city, and land on its Browse",
 
   await page.getByLabel(/^Class/).fill("M27");
   await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(
+    page.getByText("Choose the city you’re living in."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("radio", { name: "San Francisco · United States" }),
+  ).toBeFocused();
+  expect(
+    (await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id),
+  ).toEqual([]);
   await page.getByRole("radio", { name: "Tokyo · Japan" }).check();
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(
@@ -64,6 +74,26 @@ test("new students onboard, are welcomed to their city, and land on its Browse",
   await expect(
     page.getByRole("combobox", { name: "Choose a city" }),
   ).toHaveText(/Buenos Aires/);
+});
+
+test("reloading the welcome screen still leads to the shared insight", async ({
+  page,
+}) => {
+  const insight = randomUUID();
+  await page.goto(`/browse?city=tokyo&insight=${insight}`);
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await signUp(page, "Reload Follower", `reload-${randomUUID()}@minerva.edu`);
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await page.getByRole("radio", { name: "Tokyo · Japan" }).check();
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Welcome to Tokyo, Reload Follower." }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Insight not found" }),
+  ).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("insight")).toBe(insight);
 });
 
 test("a shared insight link survives sign-up and onboarding", async ({

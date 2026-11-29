@@ -245,15 +245,19 @@ const protectedRoute = createRoute({
         search: { returnTo: safeReturnTo(location.href) },
         replace: true,
       });
-    const target = onboardingRedirect(profile.onboarded, location.pathname);
+    const target = onboardingRedirect(
+      profile.onboarded,
+      location.pathname,
+      (location.search as { returnTo?: unknown }).returnTo,
+    );
     if (target === "/welcome")
       return redirect({
         to: "/welcome",
         search: { returnTo: safeReturnTo(location.href) },
         replace: true,
       });
-    if (target === "/browse")
-      return redirect({ to: "/browse", search: {}, replace: true });
+    // Already onboarded: leave /welcome for the original destination.
+    if (target !== null) return redirect({ href: target, replace: true });
   },
   component: ProtectedLayout,
   pendingComponent: () => (
