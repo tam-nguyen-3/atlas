@@ -26,7 +26,7 @@ Completed locally on 2026-11-28. Design: [onboarding design](../superpowers/spec
 | `pnpm test:web:browser` | 50 passed in development and 50 in production preview |
 | `pnpm build` | Pass |
 
-Screenshots were reviewed at 390px and 1280px for the class step, the city step, the welcome screen and My profile. The onboarding spec runs axe on the class step, the city step with its validation error showing, and the welcome screen, with no violations.
+Screenshots were reviewed at 390px and 1280px for the class step, the city step, the welcome screen and My profile; they are in [design/onboarding/](onboarding/). The onboarding spec runs axe on the class step, the city step with its validation error showing, and the welcome screen, with no violations.
 
 ## Final review
 
