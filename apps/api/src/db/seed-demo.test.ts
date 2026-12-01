@@ -113,6 +113,11 @@ test("reruns preserve edits, associations, dates, profile changes, votes, and un
   });
   expect(await db.select().from(users)).toHaveLength(13);
   expect(await db.select().from(accounts)).toHaveLength(0);
+  expect(
+    (await db.select().from(users))
+      .filter((user) => user.id !== owner.id)
+      .every((user) => user.onboardedAt instanceof Date),
+  ).toBe(true);
   const item = DEMO_INSIGHTS[0]!;
   const service = createInsightService(createInsightRepository(db));
   await service.update(item.id, owner.id, {

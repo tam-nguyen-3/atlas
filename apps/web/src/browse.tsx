@@ -29,7 +29,8 @@ export function Browse() {
   const session = useServices();
   const contribution = useContribution();
   const { api, queryClient, meOptions } = session;
-  const userId = queryClient.getQueryData(meOptions.queryKey)!.id;
+  const me = queryClient.getQueryData(meOptions.queryKey)!;
+  const userId = me.id;
   const cities = useQuery({
     queryKey: ["cities", userId],
     queryFn: ({ signal }) => api.getCities(signal),
@@ -51,6 +52,7 @@ export function Browse() {
     location.search,
     options,
     categories.data ?? [],
+    me.currentCity?.slug,
   );
   const ready = !!cities.data && !!categories.data;
   const feed = useQuery({

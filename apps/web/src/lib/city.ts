@@ -15,6 +15,8 @@ export function resolveCity(
   value: unknown,
   options: readonly CityOption[],
   storage = browserStorage(),
+  // The profile's rotation city, used when nothing else is chosen.
+  fallback?: string | null,
 ): string {
   const valid = (candidate: unknown): candidate is string =>
     typeof candidate === "string" &&
@@ -26,6 +28,7 @@ export function resolveCity(
   } catch {
     /* Preference storage is optional. */
   }
+  if (valid(fallback)) return fallback;
   return "san-francisco";
 }
 export function rememberCity(city: string, storage = browserStorage()) {

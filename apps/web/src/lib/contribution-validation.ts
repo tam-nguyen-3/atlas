@@ -17,9 +17,16 @@ export const insightFormSchema = z
   }))
   .pipe(createInsightSchema);
 export const profileFormSchema = z
-  .object({ displayName: z.string(), cohort: z.string() })
+  .object({
+    displayName: z.string(),
+    cohort: z.string(),
+    currentCitySlug: z.string().optional(),
+  })
   .transform((values): z.input<typeof updateProfileSchema> => ({
     displayName: values.displayName,
     cohort: optional(values.cohort),
+    ...(values.currentCitySlug !== undefined && {
+      currentCitySlug: optional(values.currentCitySlug),
+    }),
   }))
   .pipe(updateProfileSchema);

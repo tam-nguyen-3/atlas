@@ -6,7 +6,14 @@ import {
   type CreateInsight,
 } from "@atlas/shared";
 import type { Page } from "@playwright/test";
-import { test, expect, database, openAccountMenu } from "./fixtures";
+import {
+  test,
+  expect,
+  database,
+  openAccountMenu,
+  signUp,
+  completeOnboarding,
+} from "./fixtures";
 const origin = "http://localhost:5174";
 let created: string[] = [];
 async function create(page: Page, fields: Partial<CreateInsight> = {}) {
@@ -216,10 +223,10 @@ test("profile validates and saves identity, clears cohort, and warns on navigati
       .getByRole("menuitem", { name: "My profile", exact: true })
       .click();
     await page.getByLabel("Display name").fill("Browser Minervan");
-    await page.getByLabel("Cohort", { exact: false }).fill("2027");
+    await page.getByLabel("Class", { exact: false }).fill("2027");
     await page.getByRole("button", { name: "Save profile" }).click();
-    await expect(page.getByLabel("Cohort", { exact: false })).toBeFocused();
-    await page.getByLabel("Cohort", { exact: false }).fill("M27");
+    await expect(page.getByLabel("Class", { exact: false })).toBeFocused();
+    await page.getByLabel("Class", { exact: false }).fill("M27");
     await page.getByRole("button", { name: "Save profile" }).click();
     await expect(
       page.getByText("Profile saved.", { exact: true }),
@@ -227,7 +234,7 @@ test("profile validates and saves identity, clears cohort, and warns on navigati
     await expect(
       page.getByRole("button", { name: "Account menu for Browser Minervan" }),
     ).toBeVisible();
-    await page.getByLabel("Cohort", { exact: false }).fill("");
+    await page.getByLabel("Class", { exact: false }).fill("");
     await page.getByRole("button", { name: "Save profile" }).click();
     await expect(
       page.getByText("Profile saved.", { exact: true }),
@@ -350,19 +357,8 @@ test("non-authors only see Copy link, including in details", async ({
   const other = await context.newPage();
   try {
     await other.goto("/sign-up");
-    await other.getByLabel("Name", { exact: true }).fill("Other Minervan");
-    await other
-      .getByLabel("University email")
-      .fill(`reader-${randomUUID()}@minerva.edu`);
-    await other
-      .getByLabel("Password", { exact: true })
-      .fill("browser-password-123");
-    await other
-      .getByLabel("Confirm password", { exact: true })
-      .fill("browser-password-123");
-    await other
-      .getByRole("button", { name: "Create account", exact: true })
-      .click();
+    await signUp(other, "Other Minervan", `reader-${randomUUID()}@minerva.edu`);
+    await completeOnboarding(other);
     await expect(
       other.getByRole("combobox", { name: "Choose a city" }),
     ).toBeVisible();

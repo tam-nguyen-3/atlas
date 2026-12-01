@@ -41,6 +41,7 @@ Target users: current and incoming Minerva students, and alumni
 # Core user flows
 
 1. Sign up or sign in: enter an email and password -> sign-up is rejected unless the email uses an allowed university domain
+   - Onboarding: after sign-up, a short welcome asks for an optional class and the student's current rotation city, then greets them ("Welcome to Tokyo, Ada.") with the city's local time. Nothing else opens until it is finished. **Start exploring** opens Browse on that city, or on the link the student originally followed. Accounts created before onboarding existed skip it.
 2. Discover: select a city or General -> browse, search, or filter by category -> open an insight
 3. Contribute: create an insight with body text and one or more categories
    - The currently selected city is prefilled and can be changed to several cities or none.
@@ -53,7 +54,7 @@ Target users: current and incoming Minerva students, and alumni
    - Copy link copies a shareable URL that opens that insight's detail dialog. Recipients still need to sign in; sharing does not make content public.
    - Edit opens the shared form with existing values. Delete opens permanent-delete confirmation before removing the insight.
 
-6. Manage your profile: open **My profile** from the account menu to edit your display name and optional cohort. University email is read-only.
+6. Manage your profile: open **My profile** from the account menu to edit your display name, optional class (cohort), and current rotation city. University email is read-only. The rotation city is private; Browse opens on it when no other city is chosen in the link or remembered on this device.
    - **My insights** appears below the profile form, showing your contributions across all cities and General, newest first, with numbered pagination.
 
 # Browsing and ownership rules

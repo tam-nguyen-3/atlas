@@ -233,8 +233,8 @@ Polish the existing frontend and fix UI issues before adding features. Work come
 - [ ] Finish the Phase 5 visual review and file each finding as a GitHub issue, so this phase works from one list
 - [ ] City visuals ([#3](https://github.com/tam-nguyen-3/atlas/issues/3)): choose a city cover image (striking, but it pushes the feed down), small stamp or postcard motifs beside the city name, or both; and decide how General looks
 - [ ] Provide or approve the city artwork and confirm it may be used (your own photos, Minerva-approved, or openly licensed with attribution)
-- [ ] Onboarding ([#5](https://github.com/tam-nguyen-3/atlas/issues/5)): agree the steps (rotation city choice plus one or two short screens on what Atlas is for and how to use it), whether they can be skipped or replayed, and whether existing accounts see them
-- [ ] Onboarding storage: keep the chosen city as the current browser-only preference, or save it on the account so it follows the user across devices (needs a migration and an API contract change)
+- [ ] Onboarding ([#5](https://github.com/tam-nguyen-3/atlas/issues/5)): agree the steps (rotation city choice plus one or two short screens on what Atlas is for and how to use it), whether they can be skipped or replayed, and whether existing accounts see them. PR #7 settled part of this: onboarding is required, asks for an optional class and a required rotation city, and existing accounts skip it. The info screens and replay are still open
+- [x] Onboarding storage: keep the chosen city as the current browser-only preference, or save it on the account so it follows the user across devices (needs a migration and an API contract change). Saved on the account in PR #7
 
 ### Agent
 
@@ -249,11 +249,12 @@ Polish the existing frontend and fix UI issues before adding features. Work come
 - [ ] Record the visual conventions in [DESIGN.md](../DESIGN.md)
 
 #### Onboarding ([#5](https://github.com/tam-nguyen-3/atlas/issues/5))
-- [ ] Update `product.md`, and `api.md` and `schema.md` if the city is stored on the account, with the agreed flow
-- [ ] Show onboarding once after sign-up, before Browse, preserving any safe return destination
-- [ ] Let users pick a rotation city or General, save it as decided, and open Browse in that city
+First slice shipped in PR #7 ([design](superpowers/specs/2026-11-28-onboarding-design.md), [verification notes](design/onboarding-verification.md)). Sign-up still collects the display name, because Better Auth requires one. Onboarding then asks for an optional class and a required rotation city, which is saved privately on the account. It ends on a welcome screen with the city's local time. Browse falls back to the rotation city, and My profile can change it. No avatar until media upload exists.
+- [x] Update `product.md`, and `api.md` and `schema.md` if the city is stored on the account, with the agreed flow
+- [x] Show onboarding once after sign-up, before Browse, preserving any safe return destination
+- [ ] Let users pick a rotation city or General, save it as decided, and open Browse in that city. PR #7 offers cities only; General is not a choice yet
 - [ ] Add one or two short screens on what Atlas is for and how to browse, search, contribute, and upvote
-- [ ] If the city is stored on the account: add the migration, shared contract, `/api/me` changes, and real-Postgres tests
+- [x] If the city is stored on the account: add the migration, shared contract, `/api/me` changes, and real-Postgres tests
 
 #### Review findings
 - [ ] Fix the UI issues filed from the Phase 5 review, referencing each issue in its commit or PR
@@ -264,6 +265,7 @@ Polish the existing frontend and fix UI issues before adding features. Work come
 - [ ] Run formatting checks, lint, type checks, tests, browser tests, and build; add verification notes with a review map
 
 ### You
+- [ ] Run `pnpm db:migrate` against your local and production databases (migration `0003_onboarding`, from PR #7)
 - [ ] Review the refined screens on desktop and mobile, and close the issues they resolve
 
 ## Phase 7: Google Places

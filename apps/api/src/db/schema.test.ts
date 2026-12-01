@@ -123,6 +123,35 @@ test("a category in use can't be deleted", async () => {
   ).rejects.toThrow();
 });
 
+test("a city chosen as someone's rotation city can't be deleted", async () => {
+  const [city] = await db
+    .insert(cities)
+    .values({
+      slug: "tokyo",
+      name: "Tokyo",
+      country: "Japan",
+      timezone: "Asia/Tokyo",
+      sortOrder: 1,
+    })
+    .returning();
+  const user = await createUser(db);
+  await db
+    .update(users)
+    .set({ currentCityId: city!.id })
+    .where(eq(users.id, user.id));
+
+  await expect(
+    db.delete(cities).where(eq(cities.id, city!.id)),
+  ).rejects.toThrow();
+});
+
+test("new users start without onboarding or a rotation city", async () => {
+  const user = await createUser(db);
+
+  expect(user.onboardedAt).toBeNull();
+  expect(user.currentCityId).toBeNull();
+});
+
 test("places store only the Google place ID", async () => {
   const result = await db.execute<{ column_name: string }>(sql`
     SELECT column_name FROM information_schema.columns

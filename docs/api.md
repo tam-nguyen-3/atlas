@@ -27,7 +27,8 @@
 | GET | `/api/auth/get-session` | Better Auth session lookup; returns `null` when signed out |
 | GET | `/api/health` | Health check for Render, public |
 | GET | `/api/me` | Current user |
-| PATCH | `/api/me` | Update display name or cohort |
+| PATCH | `/api/me` | Update display name, cohort, or rotation city |
+| POST | `/api/me/onboarding` | Save cohort and rotation city, and finish onboarding |
 | GET | `/api/cities` | Cities in `sort_order` |
 | GET | `/api/categories` | Categories in `sort_order` |
 | GET | `/api/insights` | List and search insights |
@@ -41,7 +42,7 @@
 ## Authentication and health
 - Sign-up accepts Better Auth's `name`, `email`, and `password` fields. Names are trimmed and must contain 1–100 characters. Only exact, case-insensitive `minerva.edu` and `uni.minerva.edu` email domains are accepted; rejection returns 403 with `EMAIL_DOMAIN_NOT_ALLOWED`.
 - Passwords use Better Auth's 8–128 character limits. Sign-up signs the user in immediately; email verification and password reset are not available.
-- Initial cohort and avatar are null. Sign-up rejects `cohort`, `image`, and `avatarUrl`; use `PATCH /api/me` for cohort changes.
+- Initial cohort, avatar, and rotation city are null, and new users are not onboarded. Sign-up rejects `cohort`, `image`, and `avatarUrl`; cohort and rotation city are set through `POST /api/me/onboarding` or `PATCH /api/me`.
 - Sign-in accepts `email` and `password`. Auth responses retain Better Auth's `name`/`image` field names; `/api/me` uses `displayName`/`avatarUrl`.
 - Both credential routes accept the optional Better Auth `rememberMe` flag. The default persistent session lasts seven days and renews after a day of activity. Session data is read from Postgres, without cookie caching.
 - Each credential route permits three attempts per client IP in a ten-second rolling inactivity window; other exposed auth routes permit 100. Counters are shared in Postgres, and rejected input also counts. A successful attempt moves the window forward; blocked attempts do not.
@@ -176,6 +177,8 @@ There are no place endpoints. Autocomplete calls Google directly from the browse
 - Voting never changes the insight's `updatedAt`.
 
 ## Profile
-`GET /api/me` returns id, email, displayName, cohort, and avatarUrl.
+`GET /api/me` returns id, email, displayName, cohort, avatarUrl, `onboarded` (boolean), and `currentCity` (`{ slug, name, timezone }` or `null`). The rotation city is private to the signed-in user; author objects never include it.
 
-`PATCH /api/me` accepts a nonempty subset of `displayName` and `cohort`, and returns the updated profile with status 200. Names are trimmed and must contain 1–100 characters. Cohort must match `^M[0-9]{2}$` (for example `M27`) or be `null` to clear it. Unknown fields, including email and avatar changes, are rejected with 400. Successful changes update `updated_at`; omitted fields are unchanged. `avatarUrl` is always `null` until Google sign-in is added.
+`POST /api/me/onboarding` accepts exactly `{ cohort, currentCitySlug }` and returns the updated profile with status 200. `cohort` follows the PATCH rules and may be `null`; `currentCitySlug` must be an existing city slug (`general` is not one). It sets both fields and marks the user onboarded in one update; repeating it updates the fields again without changing when onboarding first completed. An unknown or blank slug, a missing field, or any other field returns 400 and changes nothing. The web app sends users who are not onboarded to `/welcome`; the API does not block other routes for them.
+
+`PATCH /api/me` accepts a nonempty subset of `displayName`, `cohort`, and `currentCitySlug` (an existing city slug, or `null` to clear it; an unknown slug returns 400 and changes nothing), and returns the updated profile with status 200. Names are trimmed and must contain 1–100 characters. Cohort must match `^M[0-9]{2}$` (for example `M27`) or be `null` to clear it. Unknown fields, including email and avatar changes, are rejected with 400. Successful changes update `updated_at`; omitted fields are unchanged. `avatarUrl` is always `null` until Google sign-in is added.

@@ -12,6 +12,8 @@ const profile = {
   displayName: "Ada",
   cohort: null,
   avatarUrl: null,
+  onboarded: true,
+  currentCity: null,
 };
 const reply = (body: unknown, status = 200, headers?: HeadersInit) =>
   new Response(JSON.stringify(body), {
@@ -386,6 +388,24 @@ describe("contribution transport", () => {
     await expect(api.updateProfile({ cohort: null })).rejects.toMatchObject({
       source: "response",
     });
+  });
+  test("completes onboarding with a JSON POST and validates the profile", async () => {
+    const onboarded = {
+      ...profile,
+      cohort: "M27",
+      currentCity: { slug: "tokyo", name: "Tokyo", timezone: "Asia/Tokyo" },
+    };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(reply(onboarded));
+    const api = createApiClient(new RequestScope(), fetcher);
+    const values = { cohort: "M27", currentCitySlug: "tokyo" };
+    expect(await api.completeOnboarding(values)).toEqual(onboarded);
+    expect(fetcher).toHaveBeenCalledWith(
+      "/api/me/onboarding",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify(values),
+      }),
+    );
   });
   test("DELETE accepts an empty 204 and a repeated 404 stays an error", async () => {
     const fetcher = vi

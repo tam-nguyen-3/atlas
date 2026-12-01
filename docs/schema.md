@@ -1,7 +1,9 @@
 # Data schema
 Every `id` is a `uuid` with a `gen_random_uuid()` default, and timestamps are `timestamptz` except the Better Auth rate-limit millisecond counter noted below. The Drizzle schema is in `apps/api/src/db/schema.ts`.
 
-- users: id, email, email_verified, display_name, cohort (optional), avatar_url (optional), created_at, updated_at
+- users: id, email, email_verified, display_name, cohort (optional), avatar_url (optional), current_city_id (optional, ref to cities(id)), onboarded_at (optional), created_at, updated_at
+  - `current_city_id` is the user's private current rotation city. A city can't be deleted while a user references it.
+  - `onboarded_at` is null until onboarding completes. Migration `0003_onboarding` backfills it with `created_at` for existing users, and the test-user and demo seeds set it.
   - CREATE UNIQUE INDEX users_email_lower_uq ON users (lower(email));
   - This table is Better Auth's user model, which maps its `name` to `display_name` and its `image` to `avatar_url`. Better Auth also uses `sessions`, `accounts`, and `verifications` tables with its standard columns, and stores password hashes in `accounts`.
   - UNIQUE (provider_id, account_id) on `accounts`.
@@ -39,7 +41,7 @@ Every `id` is a `uuid` with a `gen_random_uuid()` default, and timestamps are `t
 ## Deleting rows
 - Deleting an insight cascades to its insight_categories, insight_cities, insight_places, and insight_votes rows. Its places remain.
 - Deleting a user cascades to their sessions and accounts, but is blocked while they have insights, places, or votes. Cascading votes would leave `upvote_count` wrong, so removing a user's content is a deliberate step.
-- Cities, categories, and places can't be deleted while an insight references them.
+- Cities, categories, and places can't be deleted while an insight references them. Cities also can't be deleted while a user has chosen them as their rotation city.
 
 ## Seed data
 General is not a city row; it means an insight has no cities.

@@ -71,12 +71,13 @@ export function normalizeBrowseSearch(
   input: unknown,
   cities: readonly CityOption[],
   categories: readonly Pick<Category, "slug">[],
+  preferredCity?: string | null,
 ): BrowseState {
   const value = browseSearchSchema.parse(input);
   return {
     ...value,
     page: value.page ?? 1,
-    city: resolveCity(value.city, cities),
+    city: resolveCity(value.city, cities, undefined, preferredCity),
     category: categories.some((category) => category.slug === value.category)
       ? value.category
       : undefined,

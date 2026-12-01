@@ -28,11 +28,13 @@ export async function seedTestUser(
   await db.transaction(async (tx) => {
     const email = credentials.email.toLowerCase();
     const result = await tx.execute<{ id: string }>(sql`
-      INSERT INTO users (email, email_verified, display_name)
-      VALUES (${email}, true, 'Test User')
+      INSERT INTO users (email, email_verified, display_name, onboarded_at)
+      VALUES (${email}, true, 'Test User', now())
       ON CONFLICT (lower(email)) DO UPDATE SET
         email = excluded.email, email_verified = excluded.email_verified,
-        display_name = excluded.display_name, updated_at = now()
+        display_name = excluded.display_name,
+        onboarded_at = COALESCE(users.onboarded_at, excluded.onboarded_at),
+        updated_at = now()
       RETURNING id
     `);
     const user = result.rows[0];

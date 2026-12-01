@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeEach, expect, test } from "vitest";
 import { createApp } from "./app.js";
 import type { Config } from "./config.js";
 import { accounts, rateLimits, sessions, users } from "./db/schema.js";
+import { seedReferenceData } from "./db/seed.js";
 import { seedTestUser } from "./db/seed-test-user.js";
 import { createTestDb, testDatabaseUrl, truncateAll } from "./test/database.js";
 
@@ -96,6 +97,8 @@ test.each(["Ada@Minerva.edu", "Ada@UNI.MINERVA.EDU"])(
       displayName: "Ada",
       cohort: null,
       avatarUrl: null,
+      onboarded: false,
+      currentCity: null,
     });
     expect(await db.select().from(accounts)).toHaveLength(1);
     expect(await db.select().from(sessions)).toHaveLength(1);
@@ -279,6 +282,114 @@ test("profile changes persist immediately and update only the signed-in user", a
   ).toBe("Other");
 });
 
+function onboard(token: string, payload: Record<string, unknown>) {
+  return app.inject({
+    method: "POST",
+    url: "/api/me/onboarding",
+    headers: { ...origin, cookie: token },
+    payload,
+  });
+}
+
+test("onboarding saves class and rotation city and marks the user onboarded", async () => {
+  await seedReferenceData(db);
+  const token = await sessionCookie();
+  const response = await onboard(token, {
+    cohort: "M27",
+    currentCitySlug: " tokyo ",
+  });
+  expect(response.statusCode, response.body).toBe(200);
+  expect(response.json()).toMatchObject({
+    displayName: "Ada",
+    cohort: "M27",
+    onboarded: true,
+    currentCity: { slug: "tokyo", name: "Tokyo", timezone: "Asia/Tokyo" },
+  });
+  expect(
+    (await app.inject({ url: "/api/me", headers: { cookie: token } })).json(),
+  ).toEqual(response.json());
+  const [row] = await db.select().from(users);
+  const firstOnboardedAt = row!.onboardedAt!.getTime();
+  const again = await onboard(token, {
+    cohort: null,
+    currentCitySlug: "buenos-aires",
+  });
+  expect(again.json()).toMatchObject({
+    cohort: null,
+    currentCity: { slug: "buenos-aires" },
+    onboarded: true,
+  });
+  expect((await db.select().from(users))[0]!.onboardedAt!.getTime()).toBe(
+    firstOnboardedAt,
+  );
+});
+
+test("onboarding with an unknown city changes nothing", async () => {
+  await seedReferenceData(db);
+  const token = await sessionCookie();
+  for (const payload of [
+    { cohort: "M27", currentCitySlug: "atlantis" },
+    { cohort: "M27", currentCitySlug: "general" },
+    { cohort: "M27", currentCitySlug: " " },
+    { cohort: "M27" },
+    { cohort: "M27", currentCitySlug: "tokyo", displayName: "Grace" },
+  ]) {
+    const response = await onboard(token, payload);
+    expect(response.statusCode, JSON.stringify(payload)).toBe(400);
+  }
+  expect(
+    (await app.inject({ url: "/api/me", headers: { cookie: token } })).json(),
+  ).toMatchObject({
+    displayName: "Ada",
+    cohort: null,
+    onboarded: false,
+    currentCity: null,
+  });
+});
+
+test("onboarding requires a session", async () => {
+  const response = await app.inject({
+    method: "POST",
+    url: "/api/me/onboarding",
+    headers: origin,
+    payload: { cohort: null, currentCitySlug: "tokyo" },
+  });
+  expect(response.statusCode).toBe(401);
+});
+
+test("profile edits can change or clear the rotation city", async () => {
+  await seedReferenceData(db);
+  const token = await sessionCookie();
+  const patch = (payload: Record<string, unknown>) =>
+    app.inject({
+      method: "PATCH",
+      url: "/api/me",
+      headers: { ...origin, cookie: token },
+      payload,
+    });
+  const set = await patch({ currentCitySlug: "buenos-aires" });
+  expect(set.statusCode, set.body).toBe(200);
+  expect(set.json()).toMatchObject({
+    currentCity: {
+      slug: "buenos-aires",
+      name: "Buenos Aires",
+      timezone: "America/Argentina/Buenos_Aires",
+    },
+    onboarded: false,
+  });
+  expect((await patch({ currentCitySlug: null })).json()).toMatchObject({
+    currentCity: null,
+  });
+  const unknown = await patch({
+    displayName: "Grace",
+    currentCitySlug: "nope",
+  });
+  expect(unknown.statusCode).toBe(400);
+  expect(
+    (await app.inject({ url: "/api/me", headers: { cookie: token } })).json(),
+  ).toMatchObject({ displayName: "Ada", currentCity: null });
+});
+
 test("profile validation rejects empty, unknown, and invalid fields", async () => {
   const token = await sessionCookie();
   for (const payload of [
@@ -321,6 +432,7 @@ test("writes require an exact Origin, even before sign-in", async () => {
       "/api/auth/sign-in/email",
       "/api/auth/sign-out",
       "/api/me",
+      "/api/me/onboarding",
     ]) {
       const response = await app.inject({
         method: url === "/api/me" ? "PATCH" : "POST",

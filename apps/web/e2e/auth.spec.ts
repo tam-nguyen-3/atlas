@@ -7,6 +7,7 @@ import {
   database,
   fillSignIn,
   openAccountMenu,
+  completeOnboarding,
 } from "./fixtures";
 
 test("repeated logo clicks on auth screens never nest return destinations", async ({
@@ -102,12 +103,18 @@ test("sign-up validates fields, focuses errors, and creates a real session", asy
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
-  await expect(page.getByRole("combobox")).toBeVisible();
-  await expect(page.getByText("New Minervan", { exact: true })).toBeVisible();
+  const welcome = page.getByRole("heading", {
+    name: /^Nice to meet you, New Minervan\./,
+  });
+  await expect(welcome).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe("/welcome");
   expect(sent).toHaveLength(1);
   expect(Object.keys(sent[0]!).sort()).toEqual(["email", "name", "password"]);
   await page.reload();
+  await expect(welcome).toBeVisible();
+  await completeOnboarding(page);
   await expect(page.getByRole("combobox")).toBeVisible();
+  await expect(page.getByText("New Minervan", { exact: true })).toBeVisible();
 });
 
 test("duplicate account errors preserve values and focus the email field", async ({
@@ -367,6 +374,7 @@ test("late data from a signed-out account cannot restore its identity or content
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
+  await completeOnboarding(page);
   await expect(page.getByRole("combobox")).toBeVisible();
   release();
   await expect(page.getByText("Second Student", { exact: true })).toBeVisible();
