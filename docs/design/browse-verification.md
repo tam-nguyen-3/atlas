@@ -27,7 +27,7 @@ visual review remains pending.
 - Radix supplies dialog focus trapping, background isolation, scroll locking, and
   Escape. Details render full plain text with preserved line breaks, optional
   source links using HTTP(S), metadata, vote controls, and place counts. Mobile
-  dialogs fill the viewport. Place lookups/cards remain in Phase 6.
+  dialogs fill the viewport. Place lookups/cards remain in Phase 7.
 - Voting is pessimistic and idempotent: a per-viewer/per-insight mutation key
   blocks overlapping feed/detail submissions, server results patch both caches,
   and list/detail invalidation refreshes ranking and other-user changes. A session

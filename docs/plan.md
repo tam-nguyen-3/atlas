@@ -142,10 +142,10 @@ Completed locally on 2026-11-06. All 168 tests, formatting, lint, type checks, a
 - **Insight actions:** every insight has a visible horizontal three-dot menu in its header, consistently across feed rows, insight details, and My insights. Everyone signed in sees "Copy link"; the logged-in author sees "Copy link", "Edit", and "Delete", in that order. Copy link uses a shareable insight-detail URL and does not change sign-in requirements. Edit opens the shared form; Delete opens the permanent-delete confirmation. Opening or using the menu must not activate the underlying insight row.
 - **Forms:** create and edit use the same responsive modal form. Successful creation returns to the originating feed with its filters preserved, refreshes results, and shows a success message with a "View insight" link. Successful editing returns to the updated detail view.
 - **Deletion:** confirm permanent deletion in an accessible dialog, then return to the originating list and correct pagination if needed.
-- **Places boundary:** Google autocomplete and live place cards remain in Phase 6. Phase 5 needs no Google key, shows existing place counts, and preserves saved place associations during editing.
+- **Places boundary:** Google autocomplete and live place cards remain in Phase 7. Phase 5 needs no Google key, shows existing place counts, and preserves saved place associations during editing.
 - **Defaults:** English UI, no dark mode, no persistent drafts or offline writes. No API contract or database changes are required for Phase 5.
 
-Foundation/design, API/authentication, Browse/details, and Contribution/profile are implemented. Development and production use live feed/search, shareable insight dialogs, synchronized upvotes, insight action menus and CRUD, and profile editing with all-city My insights. See [foundation verification](design/foundation-verification.md), [authentication verification](design/authentication-verification.md), [browse verification](design/browse-verification.md), and [contribution verification](design/contribution-verification.md) for checks and design-audit limitations. Google Places stays in Phase 6; user visual review remains pending.
+Foundation/design, API/authentication, Browse/details, and Contribution/profile are implemented. Development and production use live feed/search, shareable insight dialogs, synchronized upvotes, insight action menus and CRUD, and profile editing with all-city My insights. See [foundation verification](design/foundation-verification.md), [authentication verification](design/authentication-verification.md), [browse verification](design/browse-verification.md), and [contribution verification](design/contribution-verification.md) for checks and design-audit limitations. Google Places stays in Phase 7; user visual review remains pending.
 
 ### Agent
 
@@ -196,7 +196,7 @@ Completed locally on 2026-11-07: all 233 tests and 68 browser checks passed (34 
 
 #### Contribution and profile
 
-Completed locally on 2026-11-07: all 241 tests and 94 browser checks passed (47 each against development and production preview), along with formatting, lint, type checks, and build. My insights appears below profile editing, across all cities and General by default. See [verification notes](design/contribution-verification.md) for behavior, checks, and design-audit limits. Google Places stays in Phase 6; user visual review remains unchecked.
+Completed locally on 2026-11-07: all 241 tests and 94 browser checks passed (47 each against development and production preview), along with formatting, lint, type checks, and build. My insights appears below profile editing, across all cities and General by default. See [verification notes](design/contribution-verification.md) for behavior, checks, and design-audit limits. Google Places stays in Phase 7; user visual review remains unchecked.
 
 - [x] Add the shared shadcn/Radix insight dropdown menu to feed rows, insight details, and My insights: Copy link for everyone, with Edit and Delete only for the logged-in author; include clipboard success/failure feedback and desktop/mobile keyboard/focus behavior
 - [x] Build the shared create/edit form with validation, required multi-category selection, multi-city selection, optional-field clearing, and preservation of saved place associations
@@ -225,22 +225,50 @@ Completed locally on 2026-11-07: all 241 tests and 94 browser checks passed (47 
 - [x] Test preservation, database guards, transaction rollback, and authenticated browsing/search/ownership behavior
 - [x] Run local seed, verify walkthrough API flows, and record results in [verification notes](design/walkthrough-seed-verification.md)
 
-## Onboarding
+## Phase 6: Frontend refinement
 
-Design: [onboarding design](superpowers/specs/2026-11-28-onboarding-design.md). Sign-up still collects the display name, because Better Auth requires a name. Onboarding adds class and current rotation city, and has no avatar until media upload exists.
+Polish the existing frontend and fix UI issues before adding features. Work comes from [GitHub issues](https://github.com/tam-nguyen-3/atlas/issues) and the Phase 5 visual review. Phase 5 agreed behavior still applies unless a decision below changes it. This phase needs no Google key; place lookups stay in Phase 7.
+
+### You: decide
+- [ ] Finish the Phase 5 visual review and file each finding as a GitHub issue, so this phase works from one list
+- [ ] City visuals ([#3](https://github.com/tam-nguyen-3/atlas/issues/3)): choose a city cover image (striking, but it pushes the feed down), small stamp or postcard motifs beside the city name, or both; and decide how General looks
+- [ ] Provide or approve the city artwork and confirm it may be used (your own photos, Minerva-approved, or openly licensed with attribution)
+- [ ] Onboarding ([#5](https://github.com/tam-nguyen-3/atlas/issues/5)): agree the steps (rotation city choice plus one or two short screens on what Atlas is for and how to use it), whether they can be skipped or replayed, and whether existing accounts see them. PR #7 settled part of this: onboarding is required, asks for an optional class and a required rotation city, and existing accounts skip it. The info screens and replay are still open
+- [x] Onboarding storage: keep the chosen city as the current browser-only preference, or save it on the account so it follows the user across devices (needs a migration and an API contract change). Saved on the account in PR #7
 
 ### Agent
-- [x] Add private `current_city_id` and `onboarded_at` to users, backfilling existing accounts, and expose `onboarded`/`currentCity` on `/api/me`
-- [x] Add `POST /api/me/onboarding` and rotation-city edits through `PATCH /api/me`, rejecting unknown slugs without changes
-- [x] Gate protected routes on onboarding with a `/welcome` flow: class, then rotation city, then a welcome showing the city's local time
-- [x] Default Browse to the rotation city after URL and remembered city, and edit it in My profile ("Cohort" relabelled "Class")
-- [x] Cover API, component, and browser behavior, and record results in [verification notes](design/onboarding-verification.md)
+
+#### Spacing and density ([#4](https://github.com/tam-nguyen-3/atlas/issues/4))
+- [ ] Extend the tighter Browse density from `d1f6f6b` to the shell and navigation, insight dialog, create/edit form, profile, and My insights, on desktop and mobile
+- [ ] Keep target sizes, focus outlines, and line lengths within WCAG 2.2 AA while tightening
+
+#### City visuals ([#3](https://github.com/tam-nguyen-3/atlas/issues/3))
+- [ ] Add the chosen city treatment as static frontend assets keyed by city slug, with a neutral General treatment and a fallback for cities without artwork. These are bundled app assets; user media uploads stay out of scope
+- [ ] Serve responsive, compressed images, reserve their space to prevent layout shift, and give them alt text or mark them decorative
+- [ ] Keep the first feed rows visible without scrolling on common laptop and phone screens
+- [ ] Record the visual conventions in [DESIGN.md](../DESIGN.md)
+
+#### Onboarding ([#5](https://github.com/tam-nguyen-3/atlas/issues/5))
+First slice shipped in PR #7 ([design](superpowers/specs/2026-11-28-onboarding-design.md), [verification notes](design/onboarding-verification.md)). Sign-up still collects the display name, because Better Auth requires one. Onboarding then asks for an optional class and a required rotation city, which is saved privately on the account. It ends on a welcome screen with the city's local time. Browse falls back to the rotation city, and My profile can change it. No avatar until media upload exists.
+- [x] Update `product.md`, and `api.md` and `schema.md` if the city is stored on the account, with the agreed flow
+- [x] Show onboarding once after sign-up, before Browse, preserving any safe return destination
+- [ ] Let users pick a rotation city or General, save it as decided, and open Browse in that city. PR #7 offers cities only; General is not a choice yet
+- [ ] Add one or two short screens on what Atlas is for and how to browse, search, contribute, and upvote
+- [x] If the city is stored on the account: add the migration, shared contract, `/api/me` changes, and real-Postgres tests
+
+#### Review findings
+- [ ] Fix the UI issues filed from the Phase 5 review, referencing each issue in its commit or PR
+
+#### Verification
+- [ ] Add focused tests and Playwright flows for onboarding, city visuals, and the layout changes, in development and production preview
+- [ ] Verify keyboard and focus behavior, contrast, reduced motion, and mobile layouts against WCAG 2.2 AA
+- [ ] Run formatting checks, lint, type checks, tests, browser tests, and build; add verification notes with a review map
 
 ### You
-- [ ] Run `pnpm db:migrate` against your local and production databases (migration `0003_onboarding`)
-- [ ] Review the onboarding screens and the welcome copy on desktop and mobile
+- [ ] Run `pnpm db:migrate` against your local and production databases (migration `0003_onboarding`, from PR #7)
+- [ ] Review the refined screens on desktop and mobile, and close the issues they resolve
 
-## Phase 6: Google Places
+## Phase 7: Google Places
 
 ### You
 - [ ] Add a billing account to Google Cloud and enable Places API (New) and the Maps JavaScript API
@@ -252,7 +280,7 @@ Design: [onboarding design](superpowers/specs/2026-11-28-onboarding-design.md). 
 - [ ] Fetch place names and addresses live in insight details, with Google Maps attribution, a link to each place, and a fallback link if the lookup fails
 - [ ] Make place tagging optional, so insights still work without it
 
-## Phase 7: Deployment
+## Phase 8: Deployment
 
 ### You
 - [ ] Create the Supabase project, disable the Data API, and enter its session pooler connection details
@@ -274,7 +302,7 @@ Design: [onboarding design](superpowers/specs/2026-11-28-onboarding-design.md). 
 - [ ] Sign up, sign in, create, search, upvote, tag a place, edit, and delete on the live site
 - [ ] Sign in again after Render has slept for 15+ minutes, to confirm the wake-up delay doesn't break the request
 
-## Phase 8: Pilot
+## Phase 9: Pilot
 
 ### You
 - [ ] Set the pilot's goal, participants, and dates
