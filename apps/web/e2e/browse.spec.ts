@@ -48,6 +48,49 @@ test.afterEach(async ({ page, signIn }) => {
   }
 });
 
+test("Browse cover follows the city across navigation and filters", async ({
+  page,
+}, testInfo) => {
+  const cover = page.locator(".browse-cover");
+  const search = page.getByRole("textbox", { name: "Search insights" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  for (const city of ["san-francisco", "tokyo", "buenos-aires", "general"]) {
+    const asset = new RegExp(`/${city}(?:-[^/]+)?\\.webp`);
+    await page.goto(`/browse?city=${city}`);
+    await expect(cover).toHaveCSS("background-image", asset);
+    await expect(cover).toHaveCSS("height", "112px");
+    await cover.evaluate(async (element) => {
+      const url = getComputedStyle(element).backgroundImage;
+      const image = new Image();
+      image.src = url.slice('url("'.length, -'")'.length);
+      await image.decode();
+    });
+    await page.screenshot({
+      path: testInfo.outputPath(`cover-${city}-desktop.png`),
+    });
+
+    await page.setViewportSize({ width: 375, height: 812 });
+    await expect(cover).toHaveCSS("height", "72px");
+    await expect(search).toBeInViewport();
+    await page.screenshot({
+      path: testInfo.outputPath(`cover-${city}-mobile.png`),
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+  }
+
+  await chooseCity(page, "Tokyo");
+  await expect(cover).toHaveCSS("background-image", /\/tokyo.*\.webp/);
+  await page.goBack();
+  await expect(cover).toHaveCSS("background-image", /\/general.*\.webp/);
+  await search.fill("coffee");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/q=coffee/);
+  await page.getByRole("button", { name: "Food", exact: true }).click();
+  await expect(page).toHaveURL(/category=food/);
+  await expect(cover).toHaveCSS("background-image", /\/general.*\.webp/);
+});
+
 test("city versus General search scope, category, sorting, clear, and history", async ({
   page,
 }) => {

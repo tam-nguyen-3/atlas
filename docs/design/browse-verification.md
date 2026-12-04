@@ -88,3 +88,36 @@ its local JSON is `/tmp/atlas-browse-premium-audit.json`.
 `DESIGN.md` lint reports zero errors and nine existing orphan-token warnings;
 runtime CSS remains canonical. Automated checks use Chromium. Physical-device,
 virtual-keyboard, and native screen-reader review remain outside this evidence.
+
+## Browse covers review map
+
+| Start here | What to review |
+| --- | --- |
+| [Browse route](../../apps/web/src/browse.tsx) | The existing resolved city selects the image. General also supplies the cover for cities without their own photo. |
+| [Browse styles](../../apps/web/src/styles.css) and [cover images](../../apps/web/src/assets/browse/) | Check the crops and the spacing above the picker on desktop and mobile. A neutral fill keeps the cover dimensions stable when the image is unavailable. |
+| [Browse browser checks](../../apps/web/e2e/browse.spec.ts) | Check image delivery, direct links, city switching, history, and search and category changes. |
+
+### Cover verification
+
+- Reviewed all four covers at 375px and 1440px. The final Tokyo crop was checked
+  in the production preview at both widths. See the
+  [desktop and mobile comparison](browse-covers-desktop-and-mobile.png).
+- All 48 browser checks passed in each mode. The new scenario verifies each
+  image decodes, checks the responsive heights, and confirms the cover follows
+  direct navigation, city selection, and Back while retaining the current cover
+  through search and category changes.
+- All 74 web unit and component tests passed. Formatting, lint, type checks, and
+  the production build passed. Vite still reports its existing large-chunk advisory.
+
+### Photo credits
+
+The bundled files were resized and converted to WebP. The San Francisco, Tokyo,
+and General files were cropped for the strip. The page applies an additional
+viewport-dependent crop.
+
+| Cover | Photograph | License |
+| --- | --- | --- |
+| San Francisco | [Golden Gate Bridge in 2012 as seen from Battery Spencer, Choinowski](https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_in_2012_as_seen_from_Battery_Spencer.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Tokyo | [Minato City, Tokyo, Japan, David Kernan](https://commons.wikimedia.org/wiki/File:Minato_City,_Tokyo,_Japan.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Buenos Aires | [Panorama of Puerto Madero, Misionmedia](https://commons.wikimedia.org/wiki/File:Panor%C3%A1mica_de_Puerto_Madero_(de_fondo_el_Puente_de_la_Mujer)_en_la_tarde_de_verano_del_22_de_enero_de_2025.jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| General | [In flight above scattered clouds, Harry Knight](https://commons.wikimedia.org/wiki/File:In_flight_above_scattered_clouds_(Unsplash).jpg) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
