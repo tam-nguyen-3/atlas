@@ -88,3 +88,51 @@ its local JSON is `/tmp/atlas-browse-premium-audit.json`.
 `DESIGN.md` lint reports zero errors and nine existing orphan-token warnings;
 runtime CSS remains canonical. Automated checks use Chromium. Physical-device,
 virtual-keyboard, and native screen-reader review remain outside this evidence.
+
+## City landmark backdrops
+
+Browse uses the same resolved city for the picker, feed, and photo. The CSS
+loads the matching local crop at the existing 768 px breakpoint and fades it
+into the page surface. Each photographed city gets 32 px of extra top spacing
+on desktop and 24 px on mobile. The picker and description are clear over a
+soft wash. Search and category controls use translucent fills, and one shared
+translucent surface covers the compact insight rows, pagination, and inline
+feed states. On mobile, the white fade follows the controls as categories wrap
+or filters open and finishes 112 px into the results. General, unmapped cities,
+and forced-colors mode use the compact neutral view. A delayed or failed photo
+keeps its space so the controls stay in place.
+
+### City backdrop review map
+
+| Start here | Change and what to check |
+| --- | --- |
+| [`browse.tsx`](../../apps/web/src/browse.tsx) | The Browse section exposes the resolved city. Check city changes, direct links, and Back and Forward. |
+| [`styles.css`](../../apps/web/src/styles.css) | The photo gradient and translucent controls have separate fills. Check landmark visibility, contrast, and keyboard focus around the heading, search, categories, and first insight. |
+| [`browse.spec.ts`](../../apps/web/e2e/browse.spec.ts) | Checks crop loading, picker spacing, surface opacity, the mobile fade with filters open, image delay and failure, and forced colors. Review the desktop, mobile, and scrolled feed screenshots in the test output. |
+
+### Photo credits
+
+The source photos use the [Unsplash License](https://unsplash.com/license).
+Atlas serves cropped, metadata-stripped WebP copies locally.
+
+| City | Source | Desktop / mobile |
+| --- | --- | --- |
+| San Francisco | [Golden Gate Bridge by Luke Yang](https://unsplash.com/photos/golden-gate-bridge-emerges-from-fog-under-blue-sky-IixsRmOKtyw) | 47.4 / 24.5 kB |
+| Tokyo | [Tokyo Tower by Bhanu Singh](https://unsplash.com/photos/tokyo-tower-stands-tall-amidst-a-cityscape-under-clear-skies-HS5lVZA7PpI) | 36.5 / 34.2 kB |
+| Buenos Aires | [Obelisco by Guilherme Ramos](https://unsplash.com/photos/obelisco-monument-in-buenos-aires-cityscape-PIQ_gP_6VQ0) | 39.4 / 25.8 kB |
+
+### Backdrop verification
+
+- All 291 Vitest tests passed. The development and production-preview browser
+  suites each passed 53 checks. Formatting, lint, type checks, and the build
+  passed.
+- Chromium screenshots cover all four Browse selections at 375 and 1440 CSS
+  pixels, all three landmark crops at 767 and 768 px, open mobile filters,
+  the neutral failed-image view, and a scrolled mobile feed. See the
+  [desktop and mobile overview](browse-backdrops-desktop-and-mobile.webp).
+  Individual captures regenerate under `apps/web/test-results/development` and
+  `apps/web/test-results/production`.
+- A local Chromium contrast probe used the compiled CSS and the three photos at
+  320, 375, 767, 768, and 1440 CSS pixels. The lowest sampled ratios were
+  7.49:1 for the city description, 5.64:1 for category text, 3.75:1 for the search
+  border, and 4.79:1 for the checked keyboard focus outlines.
