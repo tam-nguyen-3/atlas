@@ -193,6 +193,7 @@ Completed locally on 2026-11-07: all 233 tests and 68 browser checks passed (34 
 - [x] Synchronize server-confirmed votes across feed/detail caches, prevent overlapping submissions, refresh affected lists, and offer retry after failures
 - [x] Verify loading, empty/no-results, long-content, keyboard/focus, mobile, and accessibility states with focused tests and real-API Playwright flows
 - [x] Run formatting, lint, type checks, tests, browser checks, and build; update verification notes and DESIGN.md while leaving user visual review unchecked
+- [x] Add a shallow Browse cover for each seeded city and General. See the [review map and photo credits](design/browse-verification.md#browse-covers-review-map).
 
 #### Contribution and profile
 

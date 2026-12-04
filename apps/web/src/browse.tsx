@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useRouterState, useRouter } from "@tanstack/react-router";
 import { Plus, SlidersHorizontal } from "lucide-react";
+import buenosAiresCover from "./assets/browse/buenos-aires.webp";
+import generalCover from "./assets/browse/general.webp";
+import sanFranciscoCover from "./assets/browse/san-francisco.webp";
+import tokyoCover from "./assets/browse/tokyo.webp";
 import { Button } from "./components/ui/button";
 import { AccessibleSelect } from "./components/ui/select";
 import { RequestState } from "./components/ui/request-state";
@@ -18,6 +22,13 @@ import {
   type BrowseState,
 } from "./lib/browse-state";
 import { feedOptions } from "./lib/insights";
+
+const defaultCover = { src: generalCover, position: "center 52%" };
+const cityCovers = new Map([
+  ["buenos-aires", { src: buenosAiresCover, position: "35% 37%" }],
+  ["san-francisco", { src: sanFranciscoCover, position: "center 54%" }],
+  ["tokyo", { src: tokyoCover, position: "center 46%" }],
+]);
 
 declare module "@tanstack/react-router" {
   interface HistoryState {
@@ -123,8 +134,17 @@ export function Browse() {
   if (!ready)
     return <RequestState pendingLabel="Loading your cities and categories…" />;
 
+  const cover = cityCovers.get(state.city) ?? defaultCover;
   return (
     <section aria-labelledby="browse-heading">
+      <div
+        aria-hidden="true"
+        className="browse-cover"
+        style={{
+          backgroundImage: `url("${cover.src}")`,
+          backgroundPosition: cover.position,
+        }}
+      />
       <div className="browse-heading">
         <div>
           <h1

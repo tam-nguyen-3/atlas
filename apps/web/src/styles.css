@@ -212,6 +212,14 @@ nav {
   color: var(--muted);
   margin-bottom: 9px;
 }
+.browse-cover {
+  height: 112px;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  background-color: var(--border);
+  background-repeat: no-repeat;
+  background-size: cover;
+}
 .browse-heading {
   display: flex;
   justify-content: space-between;
@@ -606,6 +614,9 @@ nav {
     flex-basis: 100%;
     margin-left: 0;
     font-size: 11px;
+  }
+  .browse-cover {
+    height: 72px;
   }
   .browse-heading {
     align-items: flex-start;
