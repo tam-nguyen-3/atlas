@@ -243,10 +243,10 @@ Polish the existing frontend and fix UI issues before adding features. Work come
 - [ ] Keep target sizes, focus outlines, and line lengths within WCAG 2.2 AA while tightening
 
 #### City visuals ([#3](https://github.com/tam-nguyen-3/atlas/issues/3))
-- [ ] Add the chosen city treatment as static frontend assets keyed by city slug, with a neutral General treatment and a fallback for cities without artwork. These are bundled app assets; user media uploads stay out of scope
-- [ ] Serve responsive, compressed images, reserve their space to prevent layout shift, and give them alt text or mark them decorative
+- [x] Bundle responsive decorative landmark photos for the three launch cities, with a neutral General view and a fallback for cities without a photo. See the [review map](design/browse-verification.md#city-backdrop-review-map).
+- [x] Reserve 32 px of extra desktop space and 24 px on mobile above the city picker. Keep the spacing stable when the photo loads or fails.
 - [ ] Keep the first feed rows visible without scrolling on common laptop and phone screens
-- [ ] Record the visual conventions in [DESIGN.md](../DESIGN.md)
+- [x] Document the clear picker, translucent search and categories, shared results surface, and mobile fade through the first insight in [DESIGN.md](../DESIGN.md).
 
 #### Onboarding ([#5](https://github.com/tam-nguyen-3/atlas/issues/5))
 First slice shipped in PR #7 ([design](superpowers/specs/2026-11-28-onboarding-design.md), [verification notes](design/onboarding-verification.md)). Sign-up still collects the display name, because Better Auth requires one. Onboarding then asks for an optional class and a required rotation city, which is saved privately on the account. It ends on a welcome screen with the city's local time. Browse falls back to the rotation city, and My profile can change it. No avatar until media upload exists.
@@ -266,6 +266,7 @@ First slice shipped in PR #7 ([design](superpowers/specs/2026-11-28-onboarding-d
 
 ### You
 - [ ] Run `pnpm db:migrate` against your local and production databases (migration `0003_onboarding`, from PR #7)
+- [ ] Review the landmark crops, glass surfaces, contrast, and photo fade on desktop and mobile
 - [ ] Review the refined screens on desktop and mobile, and close the issues they resolve
 
 ## Phase 7: Google Places

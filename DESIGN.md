@@ -34,7 +34,7 @@ components:
 
 ## Overview
 
-Atlas is a student knowledge commons for Minerva's rotation cities. The interface should feel like a thoughtfully kept campus noticeboard: practical, personal, and easy to scan. This is a product interface, not a marketing landing page. Preserve the wireframes' sparse hierarchy; no hero illustration, card grid, gradients, or decorative city stereotypes.
+Atlas is a student knowledge commons for Minerva's rotation cities. The interface should feel like a thoughtfully kept campus noticeboard: practical, personal, and easy to scan. This is a product interface, not a marketing landing page. Preserve the wireframes' sparse hierarchy; no hero illustration, card grid, decorative gradients, or decorative city stereotypes.
 
 The small tilted gold wordmark tile is the signature. Everything around it stays quiet. This initial supporting palette and typography are proposed for the first user review, not an assertion of user approval.
 
@@ -55,6 +55,8 @@ Manrope 600/700 is reserved for the wordmark and headings; Source Sans 3 400/600
 960px content width, 24px outer gutters, 20px below 768px. Desktop has horizontal navigation; mobile has a modal left navigation sheet. The document owns scrolling. No fixed-height feed or hidden scrollbar. Interactive controls are at least 44px high below 768px; on desktop, feed vote, "Read insight", insight-menu and category controls may be 32px (above the WCAG 2.2 24px minimum). Static metadata and badges stay compact. Browse favors density: a 52px header, 16px top padding, a 28px city heading with its description and result count on one line, and feed rows with 12px vertical padding so more insights fit per screen. Each row puts the upvote, place count and "Read insight" link on one line; the title and prose link is skipped by Tab because "Read insight" opens the same detail.
 
 The city heading anchors each view. Search and categories lead into flat feed rows with light dividers. Both development and production show the authenticated shell with real reference data. Browse renders live, paginated insights; sample insights never appear at runtime. Feed rows retain the flat, lightly divided layout. Details use a centered, scrollable modal on desktop and a full-height dialog below 768px. Auth screens use a centered, 440px-wide form with the same wordmark, type, and surface tokens. The display name replaces the top-level My profile link and opens the account dropdown beside desktop navigation; narrow screens use the same dropdown inside the navigation sheet. The non-modal menu contains My profile and Sign out, with inline sign-out failure/retry feedback; the mobile navigation sheet retains modal focus isolation.
+
+Browse uses landmark photos for San Francisco, Tokyo, and Buenos Aires. An extra 32px above the city heading on desktop and 24px on mobile reveals the photo below the app header. The picker and description are clear over a soft wash on the photo. Search uses one translucent fill, the category controls and badges use light translucent fills, and a shared surface sits behind the compact rows and pagination. A white gradient fades the photo as the page scrolls. On mobile, the fade follows the height of the filters and reaches white about 112px into the results. General, cities without a photo, and forced-colors mode use compact spacing and the neutral surface. A delayed or failed photo keeps the extra space so the controls stay in place.
 
 ## Elevation & Depth
 

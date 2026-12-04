@@ -947,6 +947,170 @@ nav {
 }
 
 /* Browse and detail views share the foundation's flat feed and gold controls. */
+.main:has(> .browse-page) {
+  max-width: none;
+  padding: 0;
+}
+.browse-page {
+  --browse-gutter: 24px;
+  --browse-top-padding: 16px;
+  --browse-city-reveal: 32px;
+  --browse-reveal: 0px;
+  --browse-photo-height: 432px;
+  --browse-control-surface: color-mix(in srgb, var(--surface) 82%, transparent);
+  --browse-feed-surface: color-mix(in srgb, var(--surface) 86%, transparent);
+  --browse-gold-surface: color-mix(
+    in srgb,
+    var(--accent-soft) 90%,
+    transparent
+  );
+  --muted: #4b5260;
+  --control-border: #656c78;
+  position: relative;
+  isolation: isolate;
+  padding: calc(var(--browse-top-padding) + var(--browse-reveal))
+    max(var(--browse-gutter), calc((100% - 960px) / 2)) 0;
+}
+.browse-page[data-city="san-francisco"] {
+  --browse-reveal: var(--browse-city-reveal);
+  --browse-photo: url("./assets/browse/san-francisco-desktop.webp");
+  --browse-mobile-photo: url("./assets/browse/san-francisco-mobile.webp");
+}
+.browse-page[data-city="tokyo"] {
+  --browse-reveal: var(--browse-city-reveal);
+  --browse-photo: url("./assets/browse/tokyo-desktop.webp");
+  --browse-mobile-photo: url("./assets/browse/tokyo-mobile.webp");
+  --browse-photo-position: right center;
+}
+.browse-page[data-city="buenos-aires"] {
+  --browse-reveal: var(--browse-city-reveal);
+  --browse-photo: url("./assets/browse/buenos-aires-desktop.webp");
+  --browse-mobile-photo: url("./assets/browse/buenos-aires-mobile.webp");
+  --browse-photo-position: right center;
+}
+.browse-page::before,
+.browse-controls::before {
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  background-size: cover;
+}
+.browse-page::before {
+  content: "";
+  inset: 0 0 auto;
+  height: min(100%, var(--browse-photo-height) + var(--browse-reveal));
+  background-image:
+    linear-gradient(transparent 18%, var(--surface)), var(--browse-photo, none);
+  background-position: var(--browse-photo-position, center);
+}
+.browse-city {
+  position: relative;
+}
+.browse-city::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -30px -104px -35px -24px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  mask-image:
+    linear-gradient(
+      transparent,
+      black 34px,
+      black calc(100% - 38px),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      black 16px,
+      black calc(100% - 134px),
+      transparent
+    );
+  mask-composite: intersect;
+}
+.browse-page .browse-city .select-trigger,
+.browse-page .search-box .input {
+  background: transparent;
+}
+.browse-page .city-description,
+.browse-page .browse-city .select-trigger:focus-visible {
+  color: var(--foreground);
+}
+.browse-page .browse-city .select-trigger:focus-visible {
+  outline-color: var(--foreground);
+}
+.browse-page :is(.search-box, .category, .browse-filters .select-trigger) {
+  background-color: var(--browse-control-surface);
+}
+.browse-page :is(.category[aria-pressed="true"], .badge) {
+  background-color: var(--browse-gold-surface);
+}
+.browse-page .category:hover:not([aria-pressed="true"]) {
+  background-color: var(--background);
+}
+.browse-page
+  :is(
+    .search-box .input,
+    .search-box .button,
+    .category,
+    .browse-filters .select-trigger
+  ):focus-visible {
+  outline-offset: -3px;
+}
+.browse-page .desktop-create:focus-visible {
+  outline-color: var(--primary-foreground);
+  outline-offset: -3px;
+}
+.browse-results,
+.browse-page .search-scope {
+  background-color: var(--browse-feed-surface);
+  border-radius: var(--radius);
+}
+@media (max-width: 767px) {
+  .browse-page {
+    --browse-gutter: 20px;
+    --browse-top-padding: 12px;
+    --browse-city-reveal: 24px;
+  }
+  .browse-page::before {
+    content: none;
+    background-image: none;
+  }
+  .browse-controls {
+    position: relative;
+  }
+  .browse-controls::before {
+    content: "";
+    top: calc(0px - var(--browse-top-padding) - var(--browse-reveal));
+    inset-inline: calc(0px - var(--browse-gutter));
+    bottom: -112px;
+    background-image:
+      linear-gradient(transparent 14%, var(--surface)),
+      var(--browse-mobile-photo, none);
+    background-position: right top;
+  }
+  .browse-city::before {
+    inset-inline: calc(0px - var(--browse-gutter));
+    mask-image: linear-gradient(
+      transparent,
+      black 34px,
+      black calc(100% - 38px),
+      transparent
+    );
+  }
+}
+@media (forced-colors: active) {
+  .browse-page {
+    --browse-city-reveal: 0px;
+  }
+  .browse-page::before,
+  .browse-controls::before,
+  .browse-city::before {
+    content: none;
+    background-image: none;
+  }
+}
 .browse-filters {
   display: flex;
   justify-content: flex-end;
