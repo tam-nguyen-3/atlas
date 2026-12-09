@@ -9,7 +9,54 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Check changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.paths.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check whether all changes are under docs/
+        id: paths
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [[ -z "$BASE_SHA" || -z "$HEAD_SHA" ]]; then
+            exit 0
+          fi
+
+          comparison="$BASE_SHA..$HEAD_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            comparison="$BASE_SHA...$HEAD_SHA"
+          fi
+
+          # A move across docs/ must count both the old and new paths.
+          changed_files="$RUNNER_TEMP/atlas-ci-changed-files"
+          if ! git diff --no-renames --name-only -z "$comparison" -- > "$changed_files"; then
+            echo "::notice::Could not compare commits. Running full CI."
+            exit 0
+          fi
+
+          docs_only=false
+          while IFS= read -r -d '' path; do
+            if [[ "$path" != docs/* ]]; then
+              docs_only=false
+              break
+            fi
+            docs_only=true
+          done < "$changed_files"
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+
   ci:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.docs_only != 'true') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
