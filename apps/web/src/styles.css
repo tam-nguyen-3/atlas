@@ -1319,6 +1319,9 @@ nav {
 }
 .editor-dialog {
   z-index: var(--z-editor);
+}
+.editor-dialog,
+.discard-dialog {
   font-size: 15px;
   line-height: 1.4;
 }
@@ -1340,7 +1343,8 @@ nav {
   align-items: center;
   margin-bottom: 9px;
 }
-.editor-dialog .detail-heading h2 {
+.editor-dialog .detail-heading h2,
+.confirmation-dialog.discard-dialog h2 {
   font-size: 20px;
   line-height: 1.3;
 }
@@ -1371,6 +1375,19 @@ nav {
 .confirmation-dialog p {
   margin-top: 16px;
   overflow-wrap: anywhere;
+}
+.discard-dialog {
+  display: grid;
+  gap: 9px;
+  width: min(400px, calc(100vw - 32px));
+  padding: 18px clamp(16px, 4vw, 20px);
+  border-radius: var(--radius);
+}
+.discard-dialog p {
+  margin-top: 0;
+}
+.discard-dialog p:not(.error-text) {
+  color: var(--muted);
 }
 .atlas-form {
   display: flex;
@@ -1592,13 +1609,13 @@ fieldset:disabled .selection-option label {
   min-height: 34px;
   font-size: 14px;
 }
-.editor-form .form-actions {
+:is(.editor-form, .discard-dialog) .form-actions {
   gap: 8px;
   margin-top: 0;
   padding-top: 9px;
   border-top: 1px solid var(--border);
 }
-.editor-form .form-actions .button {
+:is(.editor-form, .discard-dialog) .form-actions .button {
   min-height: 37px;
   padding: 5px 12px;
   font-size: 14px;
@@ -1611,7 +1628,7 @@ fieldset:disabled .selection-option label {
 }
 @media (pointer: coarse) {
   .editor-dialog .detail-heading .button,
-  .editor-form .form-actions .button,
+  :is(.editor-form, .discard-dialog) .form-actions .button,
   .editor-form .toggle-group-item,
   .editor-form .selection-options label,
   .editor-form summary,

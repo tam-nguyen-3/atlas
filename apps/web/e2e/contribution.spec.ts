@@ -531,8 +531,17 @@ for (const width of [320, 1440])
     await expect(page.getByLabel("Title", { exact: false })).toBeVisible();
     await page.getByLabel("Insight", { exact: true }).fill("Unsaved advice");
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("alertdialog")).toBeVisible();
-    await page.getByRole("button", { name: "Discard changes" }).click();
+    const discardDialog = page.getByRole("alertdialog", {
+      name: "Discard unsaved changes?",
+    });
+    await expect(
+      discardDialog.getByRole("button", { name: "Cancel" }),
+    ).toBeFocused();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`discard-${width}.png`) });
+    await discardDialog
+      .getByRole("button", { name: "Discard changes" })
+      .click();
     await expect(
       page.getByRole("dialog", { name: "Edit insight" }),
     ).toHaveCount(0);
