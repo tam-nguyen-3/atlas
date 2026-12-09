@@ -28,12 +28,12 @@ repository/database
 | Database | PostgreSQL, Drizzle ORM, `drizzle-kit` migrations |
 | Auth | Better Auth with email and password and its Drizzle adapter; sessions stored in Postgres |
 | Search | Postgres full-text search with a `tsvector` column and GIN index, queried with `websearch_to_tsquery` |
-| Places | Places API (New) autocomplete (`AutocompleteSuggestion`), loaded through `@vis.gl/react-google-maps` (`useMapsLibrary`), with a shadcn combobox |
+| Places (planned) | Places API (New) autocomplete (`AutocompleteSuggestion`), loaded through `@vis.gl/react-google-maps` (`useMapsLibrary`), with a shadcn combobox |
 | Testing | Vitest, Playwright, and a real Postgres for tests |
 | Lint and format | ESLint with `typescript-eslint`, and Prettier |
-| CI | GitHub Actions: lint, type checks, tests, build, with Postgres as a service container |
+| CI | GitHub Actions runs lint, formatting, type checks, Vitest, build, and Playwright with Postgres as a service container |
 
-TypeScript is pinned to `~6.0` because `typescript-eslint` 8.72 doesn't support TypeScript 7 (checked on 2026-11-04). Upgrade once it does.
+TypeScript is pinned to `~6.0`. Check the [typescript-eslint compatibility matrix](https://typescript-eslint.io/users/dependency-versions/#typescript) before upgrading.
 
 ## Repository structure
 pnpm workspace:
@@ -46,7 +46,7 @@ pnpm workspace:
 - The MVP uses email and password through Better Auth.
 - Allow only `minerva.edu` and `uni.minerva.edu` addresses, enforced on the server with an exact, case-insensitive match on the email domain.
 - The MVP sends no email, so it doesn't verify addresses or offer self-serve password reset. The domain check alone doesn't prove someone owns the address.
-- Rate limit sign-up and sign-in to three attempts per client IP and route in ten seconds, using Better Auth's database-backed limiter in every environment. Other auth routes use 100 attempts per ten seconds. Add `rate_limits` through the normal Drizzle migrations; Better Auth handles atomic consumption and opportunistic expiry cleanup.
+- Rate limit sign-up and sign-in to three attempts per client IP and route in ten seconds, using Better Auth's database-backed limiter in every environment. Other auth routes use 100 attempts per ten seconds. Drizzle migrations create `rate_limits`. Better Auth handles atomic consumption and opportunistic expiry cleanup.
 - The Fastify bridge overwrites `x-atlas-client-ip` with the connection IP. Better Auth trusts only that header. Fastify proxy trust is disabled; Phase 8 must configure and verify the actual Vercel/Render proxy chain before enabling client-IP forwarding. Do not enable unrestricted proxy trust or accept arbitrary forwarded headers.
 - All content routes share a session-protected Fastify route group. Sessions live in Postgres, last seven days by default, and renew daily; cookie caching is disabled. Renewal cookies are forwarded to the browser.
 - State-changing HTTP requests require an exact `WEB_ORIGIN` match, even when signed out. Credentialed CORS permits that origin; preflights are public. Production origins must use HTTPS and cookies are Secure, HttpOnly, and SameSite=Lax.
@@ -68,57 +68,41 @@ pnpm workspace:
 ## Search notes
 - A generated `search_vector` can't read from another table, so tagged place names aren't searchable by default.
 - Search uses the `public.atlas_search` text search configuration: a copy of `simple` that also runs `unaccent`, so `cafe` finds `café` and the reverse. Query it with `websearch_to_tsquery('public.atlas_search', q)`.
-- A generated column can't call `unaccent()` directly because it isn't immutable, but it can use this configuration through two-argument `to_tsvector`. The first migration creates it, which needs the `unaccent` extension.
+- The generated column uses the two-argument `to_tsvector` with `atlas_search` because `unaccent()` itself is not immutable. Migration `0000_search_config` installs the extension and creates the search configuration.
 - Known limits, covered by `apps/api/src/db/search.test.ts`:
   - Word endings stay distinct in every language and common words remain searchable.
   - Postgres doesn't segment Japanese, so a run of Japanese text is one token and part of a run won't match. Romanised text works.
 - Add `pg_trgm` only if testing shows typos are a real problem.
 
 ## Places notes
-Checked against Google's docs on 2026-11-04.
+Atlas already stores place IDs and shows place counts in the feed. Browser autocomplete and live place cards are planned for [Phase 7](plan.md#phase-7-google-places).
 
-- Use Places API (New). Google's docs say the legacy API can no longer be enabled for new projects as of October 2026.
-- Restrict the browser key by site and API.
-- Use one session token per autocomplete session and end the session with a Place Details call. Otherwise each autocomplete request is billed individually.
-- Showing Places content without a Google map is allowed, but it needs visible attribution: the Google Maps logo, or the text "Google Maps" where space is limited. Follow Google's size and contrast rules.
-- Don't show Places content on a non-Google map.
-- Store only place IDs, and fetch names and addresses in the browser when an insight's details are shown. Keep them in memory for the session only, so repeat views don't cost another call.
-- To limit cost, the feed shows a place count rather than place cards. If a lookup fails or the quota runs out, show a "View on Google Maps" link instead.
-- End the autocomplete session with Essentials fields only, because Google bills a session-ending call with Pro fields at a higher tier.
-- Place IDs can be stored indefinitely. Google recommends refreshing any older than 12 months, and a `NOT_FOUND` response means the ID is obsolete.
-- Link to a place with a Maps URL, which needs no API key: `https://www.google.com/maps/search/?api=1&query=<name>&query_place_id=<id>`.
+- Use Places API (New) and restrict the browser key by site and API. [Legacy API availability](https://developers.google.com/maps/documentation/places/web-service/legacy/overview-legacy)
+- Use one token per autocomplete session. End it with a Place Details Essentials field such as `formattedAddress`. An IDs-only call or an abandoned session leaves autocomplete billed per request. A session-ending call with any Pro field, including `displayName`, is billed at Enterprise + Atmosphere. [Session pricing](https://developers.google.com/maps/documentation/javascript/session-pricing)
+- Fetch names and addresses when rendering an insight's place cards. Persist only place IDs, and follow Google's caching restrictions for all other fields. On standalone details requests, `displayName` is a Pro field. [Maps JavaScript policies](https://developers.google.com/maps/documentation/javascript/policies) · [Places pricing](https://developers.google.com/maps/billing-and-pricing/pricing)
+- Show the Google Maps logo, or the text "Google Maps" where space is limited, when displaying place data without a map. Follow Google's attribution rules and use a Google map if displaying Places content on a map. [Attribution requirements](https://developers.google.com/maps/documentation/javascript/policies#google_maps_attribution_requirements)
+- Use a Maps search URL with `query` and `query_place_id` to link to a place. Plan a fallback for lookup failures that does not depend on the unavailable name, since Google requires `query` even with a place ID. Google recommends refreshing IDs older than 12 months and treats `NOT_FOUND` as an obsolete ID. [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started#search-action) · [Place IDs](https://developers.google.com/maps/documentation/places/web-service/place-id)
 
 ## Deployment (free tiers)
+
+Planned for [Phase 8](plan.md#phase-8-deployment). GitHub Actions already runs CI.
+
 | Layer | Service |
 |---|---|
 | Frontend | Vercel Hobby |
 | API | Docker container on Render's free tier |
 | Database | Supabase free tier, used only as Postgres |
-| CI | GitHub Actions |
 
-- **Cookies:** a Vercel rewrite sends `/api/*` to Render, so the browser sees one site and login cookies work without a custom domain.
-- **Caching:** new Vercel projects honour cache headers on rewrites, so API responses must send `Cache-Control: no-store`. Otherwise one user's data could be cached for others.
-- **Supabase:** disable the Data API, and connect through the shared pooler in session mode (port 5432). Render has no outbound IPv6 and Supabase's free direct connection is IPv6, so the direct connection won't work.
-- **Migrations:** run them as a deliberate deployment step from your machine or CI, because Render's free tier has no shell or one-off jobs.
+- Use a Vercel rewrite to send `/api/*` to Render so login cookies work under one site. Verify that the rewrite preserves the API's `Cache-Control: no-store` header. Vercel honours upstream cache headers by default for new projects. [External rewrite caching](https://vercel.com/docs/routing/rewrites#caching-rewrites-to-external-origins)
+- Disable the Supabase Data API. Connect through the shared pooler in session mode (port 5432), which provides IPv4 access from Render. [Render and Supabase connection guide](https://render.com/articles/how-to-connect-a-render-service-to-supabase-postgres)
+- Run migrations deliberately from a local machine or CI. Verify that the initial `unaccent` migration succeeds on Supabase. Render's free tier has no shell or one-off jobs.
 
-### Known free-tier limits
-Checked against each provider's docs on 2026-11-04. Limits change, so check again before the pilot.
+### Free-tier considerations
 
-- **Render:**
-  - The free service sleeps after 15 minutes idle and takes about a minute to wake. Open the app to wake it before demos and test sessions. Pilot users may still hit this delay.
-  - It includes 750 instance hours a month, enough for one service. If they run out, or bandwidth does with no payment method on file, services are suspended until next month.
-  - Local files don't persist, and SMTP ports are blocked, so a later email provider must use an HTTP API.
-- **Supabase:**
-  - The free plan includes 500 MB of database, 5 GB of egress, and 2 active projects.
-  - Projects pause after 1 week of inactivity, so check the project before demos and during the pilot.
-  - There are no automatic backups on the free plan.
-- **Vercel Hobby:**
-  - Non-commercial use only.
-  - It includes 100 GB of data transfer, 10 GB of origin transfer, and 1 million CDN requests. Going over can mean waiting up to 30 days.
-- **Google:**
-  - Google requires a billing account for its Maps APIs, even when usage stays within free allowances. Set quotas and budget alerts.
-  - Free monthly caps: Autocomplete Requests 10,000, Place Details Essentials 10,000, Place Details Pro 5,000.
-  - `displayName` is a Pro field, at $17 per 1,000 calls after the free cap. `formattedAddress` is Essentials.
+- **Render.** Free services sleep after 15 minutes idle and take about a minute to wake. Check instance hours and bandwidth before the pilot. Local files are ephemeral, and a future email provider needs an HTTP API because the free service blocks outbound SMTP ports. [Render free services](https://render.com/docs/free)
+- **Supabase.** Free projects can pause after seven days of low database activity. Back up the database outside Supabase because automatic backups are unavailable on the free plan. [Supabase pricing and limits](https://supabase.com/pricing) · [Project pausing](https://supabase.com/docs/guides/platform/free-project-pausing)
+- **Vercel Hobby.** Use for non-commercial work and check the current transfer and request limits before the pilot. [Hobby fair use and quotas](https://vercel.com/docs/limits/fair-use-guidelines)
+- **Google Maps.** Enable billing even if you expect to stay within free usage caps. Set quotas and budget alerts, and check pricing before enabling Places. [Places usage and billing](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing) · [Google Maps pricing](https://developers.google.com/maps/billing-and-pricing/pricing)
 
 ## Later iterations
 - Google sign-in through Better Auth

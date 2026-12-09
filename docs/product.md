@@ -25,7 +25,7 @@ Target users: current and incoming Minerva students, and alumni
 - Browsing, keyword search, and category filtering.
 - Creating, editing, and deleting your own insights.
 - Upvoting insights. There are no downvotes.
-- Optionally tagging Google Maps places on an insight.
+- Optional Google Maps place tagging and live place details are planned for [Phase 7](plan.md#phase-7-google-places).
 - **Agent** and **Discover** nav items that link to empty placeholders until those features are built.
 
 ## Later iterations
@@ -40,12 +40,12 @@ Target users: current and incoming Minerva students, and alumni
 
 # Core user flows
 
-1. Sign up or sign in: enter an email and password -> sign-up is rejected unless the email uses an allowed university domain
-   - Onboarding: after sign-up, a short welcome asks for an optional class and the student's current rotation city, then greets them ("Welcome to Tokyo, Ada.") with the city's local time. Nothing else opens until it is finished. **Start exploring** opens Browse on that city, or on the link the student originally followed. Accounts created before onboarding existed skip it.
-2. Discover: select a city or General -> browse, search, or filter by category -> open an insight
+1. Sign up with a name, university email, and password, or sign in with an email and password.
+   - After sign-up, enter an optional class and select a rotation city before opening the app. The welcome screen greets the student by name and shows the city's local time. **Start exploring** opens the link the student originally followed or Browse in their rotation city. Accounts created before onboarding existed skip it.
+2. Browse by city or General, search or filter by category, and open an insight.
 3. Contribute: create an insight with body text and one or more categories
    - The currently selected city is prefilled and can be changed to several cities or none.
-   - Title, source URL, and places are optional.
+   - Title and source URL are optional. Place tagging will also be optional when available.
    - Authors can edit their own insights and permanently delete them.
 4. Interact: open an insight -> upvote it, or remove the upvote
 5. Share or manage: open the insight's three-dot menu from a feed row, insight details, or My insights
@@ -54,14 +54,14 @@ Target users: current and incoming Minerva students, and alumni
    - Copy link copies a shareable URL that opens that insight's detail dialog. Recipients still need to sign in; sharing does not make content public.
    - Edit opens the shared form with existing values. Delete opens permanent-delete confirmation before removing the insight.
 
-6. Manage your profile: open **My profile** from the account menu to edit your display name, optional class (cohort), and current rotation city. University email is read-only. The rotation city is private; Browse opens on it when no other city is chosen in the link or remembered on this device.
+6. Manage your profile: open **My profile** from the account menu to edit your display name, optional class (cohort), and current rotation city. University email is read-only. The rotation city is private. Browse uses the city in the link first, then the last city remembered on this device, then the rotation city, and finally San Francisco.
    - **My insights** appears below the profile form, showing your contributions across all cities and General, newest first, with numbered pagination.
 
 # Browsing and ownership rules
 - An insight appears in the feed of every city it belongs to.
-- An insight with no city appears only under General.
+- When browsing without a search, insights with no city appear under General.
 - An insight appears under every category it belongs to.
-- Search includes the selected city's insights plus insights with no city.
+- Searching a specific city includes that city's insights plus insights with no city. Searching General includes only insights with no city.
 - Deleting is a hard delete.
 - Authors manage only their own insights. There is no admin role or UI; removal requests are handled directly in the database.
 
