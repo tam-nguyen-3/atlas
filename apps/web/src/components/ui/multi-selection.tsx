@@ -1,3 +1,5 @@
+import { Checkbox } from "./checkbox";
+
 export function MultiSelection({
   legend,
   options,
@@ -26,20 +28,21 @@ export function MultiSelection({
       <legend>{legend}</legend>
       <div className="selection-options">
         {options.map((option) => (
-          <label key={option.slug}>
-            <input
-              type="checkbox"
+          <div className="selection-option" key={option.slug}>
+            <Checkbox
+              id={`${id}-${option.slug}`}
               checked={value.includes(option.slug)}
-              onChange={(event) =>
+              disabled={disabled}
+              onCheckedChange={(checked) =>
                 onChange(
-                  event.target.checked
+                  checked === true
                     ? [...value, option.slug]
                     : value.filter((slug) => slug !== option.slug),
                 )
               }
             />
-            {option.name}
-          </label>
+            <label htmlFor={`${id}-${option.slug}`}>{option.name}</label>
+          </div>
         ))}
       </div>
       <p

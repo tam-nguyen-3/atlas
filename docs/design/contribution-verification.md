@@ -24,6 +24,21 @@ The shared busy button now preserves its accessible label; wordmark decoration
 and vote labels were corrected for label-in-name accessibility. See
 [DESIGN.md](../../DESIGN.md) for the component and token conventions.
 
+## Quick compose review map
+
+| Start here | What to check |
+| --- | --- |
+| [Shared editor](../../apps/web/src/components/contribution.tsx) | Create and Edit put Insight and Categories first. Title, Cities, and Source URL stay under More details. Create starts collapsed and Edit opens it for a saved title or source. Check that reopening keeps field values and that a hidden invalid field is revealed and focused on submit. |
+| [Editor styles](../../apps/web/src/styles.css) and [category toggles](../../apps/web/src/components/ui/toggle-group.tsx) | Check the 9px gaps, compact type, and mobile padding. Type, paste, and delete text to check the two-to-five-row textarea and internal scrolling. Select several pills by keyboard and touch. The checkmark and fill both indicate selection. |
+| [Cities checkboxes](../../apps/web/src/components/ui/multi-selection.tsx) and [shared Checkbox](../../apps/web/src/components/ui/checkbox.tsx) | Under More details, click a city label or focus the checkbox and press Space. Check that the Browse city is initially selected in Create and that Edit restores the saved cities. |
+| [Contribution browser tests](../../apps/web/e2e/contribution.spec.ts) | Check the existing save, discard, error recovery, and focus flows. Edit retains saved place IDs and the saved-places notice. Place tagging remains in Phase 7. |
+
+Quick compose passed lint, type checks, formatting, the build, and all 291
+Vitest tests. All 54 Playwright tests passed in both development and production
+preview. The editor had zero axe violations at 320px and 1440px. Screenshots
+at both viewport widths were inspected in both modes. The build still reports
+Vite's bundle size advisory.
+
 ## Behavior and ownership
 
 - The existing same-origin client supports POST/PATCH insight writes, empty-204

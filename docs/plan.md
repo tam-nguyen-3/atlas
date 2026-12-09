@@ -11,6 +11,7 @@ Review notes for the [shell](design/foundation-verification.md), [Browse](design
 - [ ] **You** — Finish desktop and mobile visual review, file findings in [GitHub issues](https://github.com/tam-nguyen-3/atlas/issues), and review the fixes. Run `pnpm db:migrate` on existing local databases to apply `0003_onboarding`.
 - [ ] **You** — Choose city artwork and the General treatment, and approve the artwork for use ([#3](https://github.com/tam-nguyen-3/atlas/issues/3)). Decide what onboarding guidance to add and whether users can skip or replay it ([#5](https://github.com/tam-nguyen-3/atlas/issues/5)).
 - [ ] **Agent** — Tighten layout spacing ([#4](https://github.com/tam-nguyen-3/atlas/issues/4)), add approved city artwork, and implement the agreed onboarding changes and review fixes.
+- [x] **Agent** — Implement and verify [Quick compose for Create and Edit](design/contribution-verification.md#quick-compose-review-map).
 - [ ] **Agent** — Verify desktop and mobile layouts, WCAG 2.2 AA behavior, and changes in browser tests. Record design conventions and a review map.
 
 ## Phase 7: Google Places

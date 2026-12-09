@@ -13,7 +13,7 @@ import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import type { InsightDetail, InsightFeedItem } from "@atlas/shared";
-import { X } from "lucide-react";
+import { Check, Plus, X } from "lucide-react";
 import { useServices } from "@/lib/app-context";
 import { detailOptions } from "@/lib/insights";
 import { insightFormSchema } from "@/lib/contribution-validation";
@@ -22,6 +22,7 @@ import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
 import { MultiSelection } from "./ui/multi-selection";
+import { ToggleGroup, ToggleGroupItem } from "./ui/toggle-group";
 import { RequestState } from "./ui/request-state";
 import { ConfirmDialog } from "./ui/confirm-dialog";
 import { useUnsavedChanges } from "./ui/unsaved-changes";
@@ -303,6 +304,8 @@ function InsightEditor({
   });
   const [failure, setFailure] = useState<unknown>();
   const lock = useRef(false);
+  const firstCategory = useRef<HTMLButtonElement>(null);
+  const details = useRef<HTMLDetailsElement>(null);
   const form = useForm<
     z.input<typeof insightFormSchema>,
     unknown,
@@ -322,7 +325,9 @@ function InsightEditor({
   });
   const busy = form.formState.isSubmitting;
   const unsaved = useUnsavedChanges(form.formState.isDirty, busy, "all", close);
-  const [detailsOpen, setDetailsOpen] = useState(!!insight?.sourceUrl);
+  const [detailsOpen, setDetailsOpen] = useState(
+    !!(insight?.title || insight?.sourceUrl),
+  );
   async function submit(values: z.output<typeof insightFormSchema>) {
     if (lock.current) return;
     lock.current = true;
@@ -353,13 +358,15 @@ function InsightEditor({
       lock.current = false;
     }
   }
-  function inputProps(name: "title" | "body" | "sourceUrl") {
+  function inputProps(name: "title" | "sourceUrl") {
     return {
       ...form.register(name),
       id: `insight-${name}`,
       disabled: busy,
       "aria-invalid": !!form.formState.errors[name],
-      "aria-describedby": `insight-${name}-help`,
+      "aria-describedby": form.formState.errors[name]
+        ? `insight-${name}-help`
+        : undefined,
     };
   }
   return (
@@ -388,10 +395,10 @@ function InsightEditor({
               disabled={busy}
               onClick={() => unsaved.guard(close)}
             >
-              <X size={22} aria-hidden="true" />
+              <X size={18} aria-hidden="true" />
             </Button>
           </div>
-          <Dialog.Description className="muted">
+          <Dialog.Description className="sr-only">
             Share practical advice with fellow Minervans.
           </Dialog.Description>
           {cities.isError || categories.isError ? (
@@ -406,7 +413,7 @@ function InsightEditor({
             <RequestState pendingLabel="Loading form options…" />
           ) : (
             <form
-              className="atlas-form"
+              className="atlas-form editor-form"
               noValidate
               onKeyDown={(event) => {
                 if (event.key === "Enter" && event.nativeEvent.isComposing)
@@ -414,83 +421,135 @@ function InsightEditor({
               }}
               onSubmit={(event) => {
                 void form.handleSubmit(submit, (errors) => {
-                  if (errors.title) form.setFocus("title");
-                  else if (errors.body) form.setFocus("body");
-                  else if (errors.categorySlugs)
-                    document
-                      .querySelector<HTMLInputElement>(
-                        "#categories-group input",
-                      )
-                      ?.focus();
-                  else if (errors.citySlugs || errors.sourceUrl) {
+                  if (
+                    !errors.body &&
+                    !errors.categorySlugs &&
+                    (errors.title || errors.citySlugs || errors.sourceUrl)
+                  )
                     setDetailsOpen(true);
-                    requestAnimationFrame(() => {
-                      if (errors.citySlugs)
-                        document
-                          .querySelector<HTMLInputElement>(
-                            "#cities-group input",
-                          )
-                          ?.focus();
-                      else form.setFocus("sourceUrl");
-                    });
-                  }
+                  requestAnimationFrame(() => {
+                    if (errors.body) form.setFocus("body");
+                    else if (errors.categorySlugs)
+                      firstCategory.current?.focus();
+                    else if (errors.title) form.setFocus("title");
+                    else if (errors.citySlugs)
+                      details.current
+                        ?.querySelector<HTMLButtonElement>(
+                          '#cities-group [role="checkbox"]',
+                        )
+                        ?.focus();
+                    else if (errors.sourceUrl) form.setFocus("sourceUrl");
+                  });
                 })(event);
               }}
             >
-              <div>
-                <label htmlFor="insight-title">
-                  Title <span className="muted">(optional)</span>
-                </label>
-                <Input {...inputProps("title")} maxLength={120} />
-                <p className="field-help error-text" id="insight-title-help">
-                  {form.formState.errors.title
-                    ? "Use a title with no more than 120 characters."
-                    : ""}
-                </p>
-              </div>
-              <div>
-                <label htmlFor="insight-body">Insight</label>
-                <Textarea
-                  className="resize-none"
-                  {...inputProps("body")}
-                  rows={8}
-                  maxLength={5000}
-                />
-                <p className="field-help" id="insight-body-help">
-                  {form.formState.errors.body ? (
-                    <span className="error-text">
-                      Enter your insight, up to 5,000 characters.
-                    </span>
-                  ) : (
-                    "Required · Up to 5,000 characters."
-                  )}
-                </p>
-              </div>
+              <Controller
+                control={form.control}
+                name="body"
+                render={({ field, fieldState }) => (
+                  <div>
+                    <label className="field-label" htmlFor="insight-body">
+                      Insight
+                    </label>
+                    <div className="editor-textarea" data-value={field.value}>
+                      <Textarea
+                        {...field}
+                        id="insight-body"
+                        placeholder="Share a practical tip…"
+                        rows={2}
+                        required
+                        maxLength={5000}
+                        disabled={busy}
+                        aria-invalid={fieldState.invalid}
+                        aria-describedby={
+                          fieldState.invalid ? "insight-body-help" : undefined
+                        }
+                      />
+                    </div>
+                    {fieldState.invalid && (
+                      <p
+                        className="field-help error-text"
+                        id="insight-body-help"
+                      >
+                        Enter your insight, up to 5,000 characters.
+                      </p>
+                    )}
+                  </div>
+                )}
+              />
               <Controller
                 control={form.control}
                 name="categorySlugs"
                 render={({ field, fieldState }) => (
-                  <MultiSelection
-                    id="categories"
-                    legend="Categories"
-                    options={categories.data}
-                    value={field.value}
-                    onChange={field.onChange}
-                    disabled={busy}
-                    error={
-                      fieldState.error
-                        ? "Choose at least one category."
-                        : undefined
-                    }
-                  />
+                  <div>
+                    <p className="field-label" id="insight-categories-label">
+                      Categories
+                    </p>
+                    <ToggleGroup
+                      type="multiple"
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      disabled={busy}
+                      aria-labelledby="insight-categories-label"
+                      aria-invalid={fieldState.invalid}
+                      aria-describedby={
+                        fieldState.invalid
+                          ? "insight-categories-help"
+                          : undefined
+                      }
+                    >
+                      {categories.data.map((category, index) => (
+                        <ToggleGroupItem
+                          key={category.slug}
+                          value={category.slug}
+                          ref={index === 0 ? firstCategory : undefined}
+                        >
+                          <Plus
+                            className="toggle-group-plus"
+                            size={13}
+                            aria-hidden="true"
+                          />
+                          <Check
+                            className="toggle-group-check"
+                            size={13}
+                            aria-hidden="true"
+                          />
+                          {category.name}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                    {fieldState.invalid && (
+                      <p
+                        className="field-help error-text"
+                        id="insight-categories-help"
+                      >
+                        Choose at least one category.
+                      </p>
+                    )}
+                  </div>
                 )}
               />
               <details
+                ref={details}
                 open={detailsOpen}
                 onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
               >
                 <summary>More details</summary>
                 <div className="more-details">
+                  <div>
+                    <label className="field-label" htmlFor="insight-title">
+                      Title <span className="muted">(optional)</span>
+                    </label>
+                    <Input {...inputProps("title")} maxLength={120} />
+                    {form.formState.errors.title && (
+                      <p
+                        className="field-help error-text"
+                        id="insight-title-help"
+                      >
+                        Use a title with no more than 120 characters.
+                      </p>
+                    )}
+                  </div>
                   <Controller
                     control={form.control}
                     name="citySlugs"
@@ -511,19 +570,18 @@ function InsightEditor({
                     )}
                   />
                   <div>
-                    <label htmlFor="insight-sourceUrl">
+                    <label className="field-label" htmlFor="insight-sourceUrl">
                       Source URL <span className="muted">(optional)</span>
                     </label>
                     <Input {...inputProps("sourceUrl")} type="url" />
-                    <p className="field-help" id="insight-sourceUrl-help">
-                      {form.formState.errors.sourceUrl ? (
-                        <span className="error-text">
-                          Use a complete http:// or https:// URL.
-                        </span>
-                      ) : (
-                        "A link to the original source."
-                      )}
-                    </p>
+                    {form.formState.errors.sourceUrl && (
+                      <p
+                        className="field-help error-text"
+                        id="insight-sourceUrl-help"
+                      >
+                        Use a complete http:// or https:// URL.
+                      </p>
+                    )}
                   </div>
                 </div>
               </details>
@@ -534,13 +592,11 @@ function InsightEditor({
                   kept.
                 </p>
               )}
-              <div className="form-feedback" role="alert">
-                {failure ? (
-                  <span className="error-text">{errorMessage(failure)}</span>
-                ) : (
-                  ""
-                )}
-              </div>
+              {failure ? (
+                <p className="error-text" role="alert">
+                  {errorMessage(failure)}
+                </p>
+              ) : null}
               <div className="form-actions">
                 <Button
                   type="button"
