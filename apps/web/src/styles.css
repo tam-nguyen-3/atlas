@@ -15,6 +15,7 @@
   --warning: #8c3b10;
   --ring: #785700;
   --radius: 0.625rem;
+  --app-header-height: 53px;
   --font-body: "Source Sans 3", system-ui, sans-serif;
   --font-heading: "Manrope", system-ui, sans-serif;
   --scrollbar-thumb: #7c828c;
@@ -124,7 +125,7 @@ p {
   max-width: 1008px;
   margin: auto;
   padding: 0 12px;
-  min-height: 52px;
+  min-height: calc(var(--app-header-height) - 1px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -217,7 +218,7 @@ nav {
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  margin-bottom: 12px;
+  margin-bottom: 36px;
 }
 .select-trigger {
   display: flex;
@@ -233,7 +234,7 @@ nav {
   border-radius: var(--radius);
   padding: 0 4px 0 0;
   min-height: 40px;
-  max-width: 100%;
+  min-width: 120px;
   text-align: left;
 }
 .select-trigger:hover {
@@ -381,7 +382,8 @@ nav {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding: 8px 0 4px;
+  padding: 16px 0 16px;
+  margin-bottom: 16px;
 }
 .category {
   color: var(--muted);
@@ -581,8 +583,10 @@ nav {
   margin-top: 28px;
 }
 @media (max-width: 767px) {
+  :root {
+    --app-header-height: 57px;
+  }
   .header-inner {
-    min-height: 56px;
     padding: 0 20px;
   }
   .desktop-nav {
@@ -953,16 +957,13 @@ nav {
 }
 .browse-page {
   --browse-gutter: 24px;
-  --browse-top-padding: 16px;
+  --browse-top-padding: 32px;
   --browse-city-reveal: 32px;
   --browse-reveal: 0px;
-  --browse-photo-height: 432px;
-  --browse-control-surface: color-mix(in srgb, var(--surface) 82%, transparent);
-  --browse-feed-surface: color-mix(in srgb, var(--surface) 86%, transparent);
-  --browse-gold-surface: color-mix(
-    in srgb,
-    var(--accent-soft) 90%,
-    transparent
+  --browse-viewport: calc(100svh - var(--app-header-height));
+  --browse-fade-start: calc(var(--browse-viewport) + 16px);
+  --browse-photo-height: calc(
+    var(--browse-fade-start) + clamp(120px, 22svh, 220px)
   );
   --muted: #4b5260;
   --control-border: #656c78;
@@ -971,80 +972,86 @@ nav {
   padding: calc(var(--browse-top-padding) + var(--browse-reveal))
     max(var(--browse-gutter), calc((100% - 960px) / 2)) 0;
 }
-.browse-page[data-city="san-francisco"] {
+.browse-page:where(
+  [data-city="san-francisco"],
+  [data-city="tokyo"],
+  [data-city="buenos-aires"]
+) {
   --browse-reveal: var(--browse-city-reveal);
-  --browse-photo: url("./assets/browse/san-francisco-desktop.webp");
-  --browse-mobile-photo: url("./assets/browse/san-francisco-mobile.webp");
+  --browse-backdrop-content: "";
+  --browse-results-gutter: 12px;
+  min-height: var(--browse-photo-height);
+}
+.browse-page[data-city="san-francisco"] {
+  /* --browse-photo: url("./assets/browse/san-francisco-desktop.webp"); */
+  --browse-photo: url("https://images.unsplash.com/photo-1719858403364-83f7442a197e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
+  /* --browse-mobile-photo: url("./assets/browse/san-francisco-mobile.webp"); */
+  --browse-mobile-photo: url("https://images.unsplash.com/photo-1719858403364-83f7442a197e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
+  --browse-photo-position: 65% top;
+  --browse-heading-color: var(--foreground);
 }
 .browse-page[data-city="tokyo"] {
-  --browse-reveal: var(--browse-city-reveal);
-  --browse-photo: url("./assets/browse/tokyo-desktop.webp");
-  --browse-mobile-photo: url("./assets/browse/tokyo-mobile.webp");
-  --browse-photo-position: right center;
+  /*--browse-photo: url("./assets/browse/tokyo-desktop.webp");*/
+  /*--browse-mobile-photo: url("./assets/browse/tokyo-mobile.webp");*/
+  --browse-photo: url("https://images.unsplash.com/photo-1599173705513-0880f530cd3d?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
+  --browse-mobile-photo: url("https://images.unsplash.com/photo-1599173705513-0880f530cd3d?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
 }
 .browse-page[data-city="buenos-aires"] {
-  --browse-reveal: var(--browse-city-reveal);
-  --browse-photo: url("./assets/browse/buenos-aires-desktop.webp");
-  --browse-mobile-photo: url("./assets/browse/buenos-aires-mobile.webp");
-  --browse-photo-position: right center;
+  /*--browse-photo: url("./assets/browse/buenos-aires-desktop.webp");
+  --browse-mobile-photo: url("./assets/browse/buenos-aires-mobile.webp");*/
+  --browse-photo: url("https://images.unsplash.com/photo-1638271264612-9d1116716fe0?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
+  --browse-mobile-photo: url("https://images.unsplash.com/photo-1638271264612-9d1116716fe0?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
 }
-.browse-page::before,
-.browse-controls::before {
-  position: absolute;
-  z-index: -2;
-  pointer-events: none;
-  background-size: cover;
-}
+/*.browse-page:where([data-city="tokyo"], [data-city="buenos-aires"]) {
+  --browse-heading-color: var(--surface);
+  --browse-heading-tint: rgb(17 27 40 / 62%);
+  --browse-photo-fallback: #233546;
+}*/
 .browse-page::before {
-  content: "";
-  inset: 0 0 auto;
-  height: min(100%, var(--browse-photo-height) + var(--browse-reveal));
-  background-image:
-    linear-gradient(transparent 18%, var(--surface)), var(--browse-photo, none);
-  background-position: var(--browse-photo-position, center);
-}
-.browse-city {
-  position: relative;
-}
-.browse-city::before {
-  content: "";
+  content: var(--browse-backdrop-content, none);
   position: absolute;
   z-index: -1;
-  inset: -30px -104px -35px -24px;
+  inset: 0 0 auto;
+  height: var(--browse-photo-height);
   pointer-events: none;
-  background: color-mix(in srgb, var(--surface) 76%, transparent);
-  mask-image:
+  background-color: var(--browse-photo-fallback, var(--surface));
+  background-image:
+    linear-gradient(transparent var(--browse-fade-start), var(--surface)),
     linear-gradient(
-      transparent,
-      black 34px,
-      black calc(100% - 38px),
-      transparent
+      var(--browse-heading-tint, transparent) 144px,
+      transparent 280px
     ),
-    linear-gradient(
-      to right,
-      transparent,
-      black 16px,
-      black calc(100% - 134px),
-      transparent
-    );
-  mask-composite: intersect;
+    var(--browse-photo);
+  background-size: auto, auto, cover;
+  background-position: center, center, var(--browse-photo-position, 82% top);
 }
-.browse-page .browse-city .select-trigger,
+.browse-city .select-trigger,
+.browse-page .city-description {
+  color: var(--browse-heading-color, var(--foreground));
+}
+.browse-city .select-trigger:hover {
+  color: var(--browse-heading-color, var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.browse-city .select-trigger svg {
+  color: var(--browse-heading-color, var(--accent));
+}
+.browse-city .select-trigger:active,
+.browse-city .select-trigger:active svg {
+  color: var(--foreground);
+}
+.browse-city .select-trigger:focus-visible {
+  outline-color: var(--browse-heading-color, var(--ring));
+}
 .browse-page .search-box .input {
   background: transparent;
 }
-.browse-page .city-description,
-.browse-page .browse-city .select-trigger:focus-visible {
-  color: var(--foreground);
-}
-.browse-page .browse-city .select-trigger:focus-visible {
-  outline-color: var(--foreground);
-}
 .browse-page :is(.search-box, .category, .browse-filters .select-trigger) {
-  background-color: var(--browse-control-surface);
+  background-color: var(--surface);
 }
-.browse-page :is(.category[aria-pressed="true"], .badge) {
-  background-color: var(--browse-gold-surface);
+.browse-page .category[aria-pressed="true"] {
+  background-color: var(--accent-soft);
 }
 .browse-page .category:hover:not([aria-pressed="true"]) {
   background-color: var(--background);
@@ -1064,7 +1071,8 @@ nav {
 }
 .browse-results,
 .browse-page .search-scope {
-  background-color: var(--browse-feed-surface);
+  padding-inline: var(--browse-results-gutter, 0);
+  background-color: var(--surface);
   border-radius: var(--radius);
 }
 @media (max-width: 767px) {
@@ -1073,42 +1081,25 @@ nav {
     --browse-top-padding: 12px;
     --browse-city-reveal: 24px;
   }
+  .browse-page[data-city="san-francisco"] {
+    --browse-photo-position: 78% top;
+  }
   .browse-page::before {
-    content: none;
-    background-image: none;
+    --browse-photo: var(--browse-mobile-photo);
   }
-  .browse-controls {
-    position: relative;
-  }
-  .browse-controls::before {
-    content: "";
-    top: calc(0px - var(--browse-top-padding) - var(--browse-reveal));
-    inset-inline: calc(0px - var(--browse-gutter));
-    bottom: -112px;
-    background-image:
-      linear-gradient(transparent 14%, var(--surface)),
-      var(--browse-mobile-photo, none);
-    background-position: right top;
-  }
-  .browse-city::before {
-    inset-inline: calc(0px - var(--browse-gutter));
-    mask-image: linear-gradient(
-      transparent,
-      black 34px,
-      black calc(100% - 38px),
-      transparent
-    );
+}
+@media (max-width: 359px) {
+  .browse-page[data-city="san-francisco"] {
+    --browse-photo-position: 71% top;
   }
 }
 @media (forced-colors: active) {
   .browse-page {
     --browse-city-reveal: 0px;
-  }
-  .browse-page::before,
-  .browse-controls::before,
-  .browse-city::before {
-    content: none;
-    background-image: none;
+    --browse-heading-color: initial;
+    --browse-backdrop-content: none;
+    --browse-results-gutter: 0;
+    min-height: auto;
   }
 }
 .browse-filters {

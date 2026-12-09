@@ -34,18 +34,25 @@ const backdropCities = [
 ];
 const backdropAsset =
   /\/(?:tokyo|buenos-aires|san-francisco)-(?:mobile|desktop)(?:-[\w-]+)?\.webp(?:\?.*)?$/;
+const browsePage = (page: Page) =>
+  page.getByRole("region", { name: "Browse insights" });
 const backdropStyle = (
   page: Page,
-  property: "backgroundImage" | "content" = "backgroundImage",
+  property:
+    "backgroundImage" | "backgroundColor" | "content" = "backgroundImage",
 ) =>
-  page
-    .getByRole("region", { name: "Browse insights" })
-    .evaluate((section, property) => {
-      const layer = matchMedia("(max-width: 767px)").matches
-        ? section.querySelector(".browse-controls")!
-        : section;
-      return getComputedStyle(layer, "::before")[property];
-    }, property);
+  browsePage(page).evaluate(
+    (element, property) => getComputedStyle(element, "::before")[property],
+    property,
+  );
+const fadeStart = (page: Page) =>
+  browsePage(page).evaluate((element) => {
+    const gradient = getComputedStyle(element, "::before").backgroundImage;
+    const stop = gradient.match(/rgba\(0, 0, 0, 0\) ([\d.]+)px/);
+    if (!stop)
+      throw new Error("Expected a transparent gradient stop in pixels");
+    return element.getBoundingClientRect().top + Number(stop[1]);
+  });
 const cityPickerInset = (page: Page) =>
   page.getByRole("combobox", { name: "Choose a city" }).evaluate((picker) => {
     const browse = picker.closest(".browse-page")!;
@@ -137,6 +144,12 @@ for (const width of [375, 1440]) {
     const size = width < 768 ? "mobile" : "desktop";
     const title = "Landmark backdrop insight";
     await page.setViewportSize({ width, height: 800 });
+    for (let index = 0; index < 8; index++) {
+      await create(page, {
+        title: `Backdrop scroll row ${index + 1}`,
+        citySlugs: backdropCities.map(({ slug }) => slug),
+      });
+    }
     await create(page, {
       title,
       citySlugs: backdropCities.map(({ slug }) => slug),
@@ -173,9 +186,19 @@ for (const width of [375, 1440]) {
       const photo = await response;
       expect(photo.ok()).toBe(true);
       await photo.finished();
-      await expect(row(page, title)).toBeVisible();
+      await expect(row(page, title)).toBeInViewport();
       expect(await backdropStyle(page)).toContain(assetName);
       await expect.poll(() => cityPickerInset(page)).toBe(mobile ? 36 : 48);
+      const picker = page.getByRole("combobox", { name: "Choose a city" });
+      const headingColor =
+        slug === "san-francisco" ? "rgb(36, 36, 36)" : "rgb(255, 255, 255)";
+      await expect(picker).toHaveCSS("color", headingColor);
+      await expect(picker.locator("svg")).toHaveCSS("color", headingColor);
+      await expect(page.locator(".city-description")).toHaveCSS(
+        "color",
+        headingColor,
+      );
+      expect(await fadeStart(page)).toBeCloseTo(816);
       await page.screenshot({
         path: info.outputPath(`${slug}-${viewportWidth}.png`),
       });
@@ -207,44 +230,39 @@ for (const width of [375, 1440]) {
     ]) {
       await expect(element).toHaveCSS("background-color", transparent);
     }
-    for (const [element, alpha] of [
-      [page.getByRole("search"), "0.82"],
-      [page.getByRole("button", { name: "Food", exact: true }), "0.82"],
+    const surface = "rgb(255, 255, 255)";
+    const selected = "rgb(255, 247, 220)";
+    for (const [element, fill] of [
+      [page.getByRole("search"), surface],
+      [page.getByRole("button", { name: "Food", exact: true }), surface],
       [
         page.getByRole("button", { name: "All insights", pressed: true }),
-        "0.9",
+        selected,
       ],
-      [row(page, title).getByText("Food", { exact: true }), "0.9"],
-      [page.locator(".browse-results"), "0.86"],
+      [row(page, title).getByText("Food", { exact: true }), selected],
+      [page.locator(".browse-results"), surface],
     ] as const) {
-      await expect(element).toHaveCSS(
-        "background-color",
-        new RegExp(`/ ${alpha.replace(".", "\\.")}\\)$`),
-      );
+      await expect(element).toHaveCSS("background-color", fill);
     }
 
+    const initialFadeStart = await fadeStart(page);
+    await page.evaluate(() => window.scrollTo(0, 240));
+    const scroll = await page.evaluate(() => scrollY);
+    expect(scroll).toBeGreaterThan(0);
+    expect(await fadeStart(page)).toBeCloseTo(initialFadeStart - scroll);
+    await page.screenshot({
+      path: info.outputPath(`backdrop-scrolled-${width}.png`),
+    });
+    await page.evaluate(() => window.scrollTo(0, 0));
+
     if (size === "mobile") {
-      const controls = page.locator(".browse-controls");
-      const photoEnd = () =>
-        controls.evaluate((element) => {
-          const style = getComputedStyle(element, "::before");
-          return (
-            element.getBoundingClientRect().top +
-            Number.parseFloat(style.top) +
-            Number.parseFloat(style.height)
-          );
-        });
-      const filters = page.getByRole("button", {
-        name: "Filter and sort insights",
-      });
-      const compactEnd = await photoEnd();
-      await filters.click();
+      await page
+        .getByRole("button", { name: "Filter and sort insights" })
+        .click();
       await expect(
         page.getByRole("combobox", { name: "Sort insights" }),
-      ).toBeVisible();
-      expect(await photoEnd()).toBeGreaterThan(compactEnd);
-      const firstRow = await row(page, title).boundingBox();
-      expect((await photoEnd()) - firstRow!.y).toBeCloseTo(112);
+      ).toHaveCSS("background-color", surface);
+      expect(await fadeStart(page)).toBeCloseTo(initialFadeStart);
       await page.screenshot({ path: info.outputPath("filters-375.png") });
 
       for (const breakpoint of [767, 768]) {
@@ -308,7 +326,21 @@ test("a delayed or failed backdrop keeps the first insight in place", async ({
   await expect(insight).toBeVisible();
   await expect.poll(() => cityPickerInset(page)).toBe(36);
   expect((await insight.boundingBox())?.y).toBe(initialTop);
+  const picker = page.getByRole("combobox", { name: "Choose a city" });
+  await expect(picker).toHaveCSS("color", "rgb(255, 255, 255)");
+  expect(await backdropStyle(page, "backgroundColor")).toBe("rgb(35, 53, 70)");
+  await page.keyboard.press("Tab");
+  await picker.focus();
+  await expect(picker).toHaveCSS("outline-color", "rgb(255, 255, 255)");
   await page.screenshot({ path: info.outputPath("backdrop-unavailable.png") });
+
+  // A one-result feed still has room below the fold to finish the fade.
+  const photoHeight = await browsePage(page).evaluate((section) =>
+    Number.parseFloat(getComputedStyle(section, "::before").height),
+  );
+  const browseBounds = await browsePage(page).boundingBox();
+  expect(browseBounds!.height).toBeGreaterThanOrEqual(photoHeight);
+  expect(await fadeStart(page)).toBeCloseTo(816);
 
   await page.emulateMedia({ forcedColors: "active" });
   await expect.poll(() => cityPickerInset(page)).toBe(12);

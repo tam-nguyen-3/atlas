@@ -92,23 +92,23 @@ virtual-keyboard, and native screen-reader review remain outside this evidence.
 ## City landmark backdrops
 
 Browse uses the same resolved city for the picker, feed, and photo. The CSS
-loads the matching local crop at the existing 768 px breakpoint and fades it
-into the page surface. Each photographed city gets 32 px of extra top spacing
-on desktop and 24 px on mobile. The picker and description are clear over a
-soft wash. Search and category controls use translucent fills, and one shared
-translucent surface covers the compact insight rows, pagination, and inline
-feed states. On mobile, the white fade follows the controls as categories wrap
-or filters open and finishes 112 px into the results. General, unmapped cities,
-and forced-colors mode use the compact neutral view. A delayed or failed photo
-keeps its space so the controls stay in place.
+loads the matching local crop at the existing 768 px breakpoint. The layer
+scrolls with the page and fades into white starting 16 px below the first
+screen. Short feeds leave room for the full fade, and the first insight stays
+visible in the compact layout. Search, category
+controls, and results have solid backgrounds. The picker is charcoal in San
+Francisco and white in Tokyo and Buenos Aires. The latter two cities use a
+full-width dark tint at the heading and a dark fallback if the image fails.
+General, cities without a photo, and forced colors use the compact neutral
+view. The feed keeps its position while a photo loads or fails.
 
 ### City backdrop review map
 
 | Start here | Change and what to check |
 | --- | --- |
-| [`browse.tsx`](../../apps/web/src/browse.tsx) | The Browse section exposes the resolved city. Check city changes, direct links, and Back and Forward. |
-| [`styles.css`](../../apps/web/src/styles.css) | The photo gradient and translucent controls have separate fills. Check landmark visibility, contrast, and keyboard focus around the heading, search, categories, and first insight. |
-| [`browse.spec.ts`](../../apps/web/e2e/browse.spec.ts) | Checks crop loading, picker spacing, surface opacity, the mobile fade with filters open, image delay and failure, and forced colors. Review the desktop, mobile, and scrolled feed screenshots in the test output. |
+| [`browse.tsx`](../../apps/web/src/browse.tsx) | The decorative layer follows the resolved Browse city. Check city changes, direct links, and Back and Forward. |
+| [`styles.css`](../../apps/web/src/styles.css) | The photo scrolls and begins fading after the fold. Check landmark placement, heading contrast, and keyboard focus on light and dark crops. |
+| [`browse.spec.ts`](../../apps/web/e2e/browse.spec.ts) | Covers the fade start and scrolling, solid surfaces, visible first insight, crop selection, filters, slow or failed images, and forced colors. |
 
 ### Photo credits
 
@@ -123,16 +123,13 @@ Atlas serves cropped, metadata-stripped WebP copies locally.
 
 ### Backdrop verification
 
-- All 291 Vitest tests passed. The development and production-preview browser
-  suites each passed 53 checks. Formatting, lint, type checks, and the build
-  passed.
-- Chromium screenshots cover all four Browse selections at 375 and 1440 CSS
-  pixels, all three landmark crops at 767 and 768 px, open mobile filters,
-  the neutral failed-image view, and a scrolled mobile feed. See the
-  [desktop and mobile overview](browse-backdrops-desktop-and-mobile.webp).
-  Individual captures regenerate under `apps/web/test-results/development` and
-  `apps/web/test-results/production`.
-- A local Chromium contrast probe used the compiled CSS and the three photos at
-  320, 375, 767, 768, and 1440 CSS pixels. The lowest sampled ratios were
-  7.49:1 for the city description, 5.64:1 for category text, 3.75:1 for the search
-  border, and 4.79:1 for the checked keyboard focus outlines.
+Formatting, lint, type checks, and the build passed. Vitest passed all 291
+tests. Playwright passed all 53 checks in development and all 53 in production
+preview. A Chromium probe sampled the compiled photo layers at nine viewport
+sizes from 320 × 640 to 1440 × 900. The lowest sampled contrast ratios were
+4.85:1 for heading text, 7.09:1 for the chevron, and 6.93:1 for the focus outline.
+
+The browser suite captures General and all three landmarks at 375 and 1440 CSS
+pixels, the three crops on both sides of the 768 px breakpoint, open mobile
+filters, a failed image, and scrolled views. Captures regenerate under
+`apps/web/test-results/development` and `apps/web/test-results/production`.
