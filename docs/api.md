@@ -2,7 +2,7 @@
 
 ## Conventions
 - Base path is `/api`, with JSON requests and responses and ISO 8601 UTC timestamps.
-- Authentication uses the Better Auth session cookie. Every route requires a session unless marked public.
+- Profile, reference data, and insight routes require a Better Auth session cookie. The endpoint summary marks routes that work without a session.
 - Atlas request and response schemas are Zod schemas in `packages/shared`; Better Auth owns the schemas under `/api/auth/*`.
 - State-changing routes, including sign-up and sign-in, require `Origin` to exactly match `WEB_ORIGIN`. Missing, `null`, or mismatched origins return 403. CORS preflights do not require a session.
 - Atlas errors use `{ "error": { "code", "message", "details"? } }`. Exception: `/api/auth/*` preserves Better Auth's native responses for client compatibility (usually `{ "code", "message" }`; its rate-limit response contains `message`).
@@ -10,11 +10,11 @@
 
 | Status | Meaning |
 |---|---|
-| 400 | Invalid input, including an unknown city or category |
-| 401 | No valid session |
+| 400 | Invalid input, including malformed auth input or an unknown city or category |
+| 401 | No valid session on a protected route, or invalid sign-in credentials |
 | 403 | Forbidden origin, rejected sign-up domain, or signed in but not the author |
 | 404 | Resource not found |
-| 422 | Better Auth duplicate email or credential validation failure |
+| 422 | Duplicate email during Better Auth sign-up |
 | 429 | Auth rate limit exceeded; Better Auth returns `X-Retry-After` in seconds |
 | 500 | Unexpected failure; internal details are not returned |
 
@@ -23,8 +23,8 @@
 |---|---|---|
 | POST | `/api/auth/sign-up/email` | Register and create a session, public |
 | POST | `/api/auth/sign-in/email` | Sign in, public |
-| POST | `/api/auth/sign-out` | Revoke the current session |
-| GET | `/api/auth/get-session` | Better Auth session lookup; returns `null` when signed out |
+| POST | `/api/auth/sign-out` | Revoke the current session if present. Session optional |
+| GET | `/api/auth/get-session` | Look up the session. Session optional, returns `null` when signed out |
 | GET | `/api/health` | Health check for Render, public |
 | GET | `/api/me` | Current user |
 | PATCH | `/api/me` | Update display name, cohort, or rotation city |
@@ -45,7 +45,7 @@
 - Initial cohort, avatar, and rotation city are null, and new users are not onboarded. Sign-up rejects `cohort`, `image`, and `avatarUrl`; cohort and rotation city are set through `POST /api/me/onboarding` or `PATCH /api/me`.
 - Sign-in accepts `email` and `password`. Auth responses retain Better Auth's `name`/`image` field names; `/api/me` uses `displayName`/`avatarUrl`.
 - Both credential routes accept the optional Better Auth `rememberMe` flag. The default persistent session lasts seven days and renews after a day of activity. Session data is read from Postgres, without cookie caching.
-- Each credential route permits three attempts per client IP in a ten-second rolling inactivity window; other exposed auth routes permit 100. Counters are shared in Postgres, and rejected input also counts. A successful attempt moves the window forward; blocked attempts do not.
+- Each credential route permits three attempts per client IP in a ten-second rolling inactivity window. Other exposed auth routes permit 100. Counters are shared in Postgres. Each attempt admitted by the limiter moves the window forward, even if Better Auth rejects the credentials or input. Requests rejected before reaching Better Auth and attempts blocked by the limiter leave the window unchanged.
 - Only the auth routes listed above are exposed. Other Better Auth endpoints return 404.
 - `GET /api/health` returns `200 { "status": "ok" }`. It checks that the server is running, without querying Postgres.
 
@@ -162,7 +162,7 @@ Returns 200 with the [details shape](#insight-response-shapes), or 404 if the in
 Permanently deletes the insight and cascades to its category, city, place, and vote associations. Reusable place records remain. Returns 204 without a body, 403 for a non-author, or 404 if the insight does not exist. Repeating a successful deletion returns 404.
 
 ## Places
-There are no place endpoints. Autocomplete calls Google directly from the browser, as in `docs/architecture.md`, and the selected places are saved through the insight routes. The API stores and returns only place IDs; the browser fetches names and addresses from Google when it shows them.
+Use the insight routes to save place IDs. The API exposes place IDs in insight details and a place count in the feed. Browser autocomplete and live place details are planned for [Phase 7](plan.md#phase-7-google-places). Both will call Google directly from the browser. See [Places notes](architecture.md#places-notes).
 
 - Create or reuse a place by its unique `googlePlaceId`, including when simultaneous saves reference the same ID. Place IDs are opaque nonempty strings; the API does not call Google to verify them.
 - Save insight-place associations in the supplied array order and return them in that order in details. Reordering an edited array changes that order.
