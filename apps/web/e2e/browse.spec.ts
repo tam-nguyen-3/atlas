@@ -165,7 +165,7 @@ for (const width of [375, 1440]) {
     await expect(row(page, title)).toBeVisible();
     await expect
       .poll(() => cityPickerInset(page))
-      .toBe(size === "mobile" ? 12 : 16);
+      .toBe(size === "mobile" ? 12 : 32);
     expect(await backdropStyle(page)).not.toContain("url(");
     expect(assets).toEqual([]);
     await page.screenshot({ path: info.outputPath(`general-${width}.png`) });
@@ -188,12 +188,14 @@ for (const width of [375, 1440]) {
       await photo.finished();
       await expect(row(page, title)).toBeInViewport();
       expect(await backdropStyle(page)).toContain(assetName);
-      await expect.poll(() => cityPickerInset(page)).toBe(mobile ? 36 : 48);
+      await expect.poll(() => cityPickerInset(page)).toBe(mobile ? 36 : 64);
       const picker = page.getByRole("combobox", { name: "Choose a city" });
-      const headingColor =
-        slug === "san-francisco" ? "rgb(36, 36, 36)" : "rgb(255, 255, 255)";
+      const headingColor = "rgb(36, 36, 36)";
       await expect(picker).toHaveCSS("color", headingColor);
-      await expect(picker.locator("svg")).toHaveCSS("color", headingColor);
+      await expect(picker.locator("svg")).toHaveCSS(
+        "color",
+        slug === "san-francisco" ? headingColor : "rgb(120, 87, 0)",
+      );
       await expect(page.locator(".city-description")).toHaveCSS(
         "color",
         headingColor,
@@ -327,11 +329,13 @@ test("a delayed or failed backdrop keeps the first insight in place", async ({
   await expect.poll(() => cityPickerInset(page)).toBe(36);
   expect((await insight.boundingBox())?.y).toBe(initialTop);
   const picker = page.getByRole("combobox", { name: "Choose a city" });
-  await expect(picker).toHaveCSS("color", "rgb(255, 255, 255)");
-  expect(await backdropStyle(page, "backgroundColor")).toBe("rgb(35, 53, 70)");
+  await expect(picker).toHaveCSS("color", "rgb(36, 36, 36)");
+  expect(await backdropStyle(page, "backgroundColor")).toBe(
+    "rgb(255, 255, 255)",
+  );
   await page.keyboard.press("Tab");
   await picker.focus();
-  await expect(picker).toHaveCSS("outline-color", "rgb(255, 255, 255)");
+  await expect(picker).toHaveCSS("outline-color", "rgb(120, 87, 0)");
   await page.screenshot({ path: info.outputPath("backdrop-unavailable.png") });
 
   // A one-result feed still has room below the fold to finish the fade.

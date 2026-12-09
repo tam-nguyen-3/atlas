@@ -95,39 +95,38 @@ Browse uses the same resolved city for the picker, feed, and photo. The CSS
 loads the matching local crop at the existing 768 px breakpoint. The layer
 scrolls with the page and fades into white starting 16 px below the first
 screen. Short feeds leave room for the full fade, and the first insight stays
-visible in the compact layout. Search, category
-controls, and results have solid backgrounds. The picker is charcoal in San
-Francisco and white in Tokyo and Buenos Aires. The latter two cities use a
-full-width dark tint at the heading and a dark fallback if the image fails.
-General, cities without a photo, and forced colors use the compact neutral
-view. The feed keeps its position while a photo loads or fails.
+visible in the compact layout. Search, category controls, and results have
+solid backgrounds. The picker uses charcoal text. General, cities without a
+photo, and forced colors use the compact neutral view. The feed keeps its
+position while a photo loads or fails.
 
 ### City backdrop review map
 
 | Start here | Change and what to check |
 | --- | --- |
 | [`browse.tsx`](../../apps/web/src/browse.tsx) | The decorative layer follows the resolved Browse city. Check city changes, direct links, and Back and Forward. |
-| [`styles.css`](../../apps/web/src/styles.css) | The photo scrolls and begins fading after the fold. Check landmark placement, heading contrast, and keyboard focus on light and dark crops. |
+| [`styles.css`](../../apps/web/src/styles.css) | The photo scrolls and begins fading after the fold. Check landmark placement, heading contrast, and keyboard focus at desktop and mobile widths. |
 | [`browse.spec.ts`](../../apps/web/e2e/browse.spec.ts) | Covers the fade start and scrolling, solid surfaces, visible first insight, crop selection, filters, slow or failed images, and forced colors. |
 
-### Photo credits
+### Photo sources
 
-The source photos use the [Unsplash License](https://unsplash.com/license).
-Atlas serves cropped, metadata-stripped WebP copies locally.
+The originals are resized without changing their aspect ratio. Atlas bundles
+1920 × 1280 desktop and 1152 × 768 mobile WebP files.
+The source images use the [Unsplash License](https://unsplash.com/license).
 
-| City | Source | Desktop / mobile |
+| City | Source image | Desktop / mobile |
 | --- | --- | --- |
-| San Francisco | [Golden Gate Bridge by Luke Yang](https://unsplash.com/photos/golden-gate-bridge-emerges-from-fog-under-blue-sky-IixsRmOKtyw) | 47.4 / 24.5 kB |
-| Tokyo | [Tokyo Tower by Bhanu Singh](https://unsplash.com/photos/tokyo-tower-stands-tall-amidst-a-cityscape-under-clear-skies-HS5lVZA7PpI) | 36.5 / 34.2 kB |
-| Buenos Aires | [Obelisco by Guilherme Ramos](https://unsplash.com/photos/obelisco-monument-in-buenos-aires-cityscape-PIQ_gP_6VQ0) | 39.4 / 25.8 kB |
+| San Francisco | [Unsplash](https://images.unsplash.com/photo-1719858403364-83f7442a197e) | 156.8 / 75.0 kB |
+| Tokyo | [Unsplash](https://images.unsplash.com/photo-1599173705513-0880f530cd3d) | 337.1 / 143.9 kB |
+| Buenos Aires | [Unsplash](https://images.unsplash.com/photo-1638271264612-9d1116716fe0) | 184.8 / 89.2 kB |
 
 ### Backdrop verification
 
-Formatting, lint, type checks, and the build passed. Vitest passed all 291
-tests. Playwright passed all 53 checks in development and all 53 in production
-preview. A Chromium probe sampled the compiled photo layers at nine viewport
-sizes from 320 × 640 to 1440 × 900. The lowest sampled contrast ratios were
-4.85:1 for heading text, 7.09:1 for the chevron, and 6.93:1 for the focus outline.
+Formatting, lint, type checks, and the production build passed. All 291
+Vitest tests passed, as did all 53 browser checks in development and in
+production preview. With the heading tint disabled, a Chromium probe found low contrast over parts of
+the new photos at some viewport sizes. Review the picker, description, and
+focus ring against the mobile crops.
 
 The browser suite captures General and all three landmarks at 375 and 1440 CSS
 pixels, the three crops on both sides of the 768 px breakpoint, open mobile

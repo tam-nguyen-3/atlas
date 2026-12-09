@@ -983,30 +983,19 @@ nav {
   min-height: var(--browse-photo-height);
 }
 .browse-page[data-city="san-francisco"] {
-  /* --browse-photo: url("./assets/browse/san-francisco-desktop.webp"); */
-  --browse-photo: url("https://images.unsplash.com/photo-1719858403364-83f7442a197e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
-  /* --browse-mobile-photo: url("./assets/browse/san-francisco-mobile.webp"); */
-  --browse-mobile-photo: url("https://images.unsplash.com/photo-1719858403364-83f7442a197e?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
+  --browse-photo: url("./assets/browse/san-francisco-desktop.webp");
+  --browse-mobile-photo: url("./assets/browse/san-francisco-mobile.webp");
   --browse-photo-position: 65% top;
   --browse-heading-color: var(--foreground);
 }
 .browse-page[data-city="tokyo"] {
-  /*--browse-photo: url("./assets/browse/tokyo-desktop.webp");*/
-  /*--browse-mobile-photo: url("./assets/browse/tokyo-mobile.webp");*/
-  --browse-photo: url("https://images.unsplash.com/photo-1599173705513-0880f530cd3d?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
-  --browse-mobile-photo: url("https://images.unsplash.com/photo-1599173705513-0880f530cd3d?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
+  --browse-photo: url("./assets/browse/tokyo-desktop.webp");
+  --browse-mobile-photo: url("./assets/browse/tokyo-mobile.webp");
 }
 .browse-page[data-city="buenos-aires"] {
-  /*--browse-photo: url("./assets/browse/buenos-aires-desktop.webp");
-  --browse-mobile-photo: url("./assets/browse/buenos-aires-mobile.webp");*/
-  --browse-photo: url("https://images.unsplash.com/photo-1638271264612-9d1116716fe0?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
-  --browse-mobile-photo: url("https://images.unsplash.com/photo-1638271264612-9d1116716fe0?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D");
+  --browse-photo: url("./assets/browse/buenos-aires-desktop.webp");
+  --browse-mobile-photo: url("./assets/browse/buenos-aires-mobile.webp");
 }
-/*.browse-page:where([data-city="tokyo"], [data-city="buenos-aires"]) {
-  --browse-heading-color: var(--surface);
-  --browse-heading-tint: rgb(17 27 40 / 62%);
-  --browse-photo-fallback: #233546;
-}*/
 .browse-page::before {
   content: var(--browse-backdrop-content, none);
   position: absolute;
@@ -1014,16 +1003,12 @@ nav {
   inset: 0 0 auto;
   height: var(--browse-photo-height);
   pointer-events: none;
-  background-color: var(--browse-photo-fallback, var(--surface));
+  background-color: var(--surface);
   background-image:
     linear-gradient(transparent var(--browse-fade-start), var(--surface)),
-    linear-gradient(
-      var(--browse-heading-tint, transparent) 144px,
-      transparent 280px
-    ),
     var(--browse-photo);
-  background-size: auto, auto, cover;
-  background-position: center, center, var(--browse-photo-position, 82% top);
+  background-size: auto, cover;
+  background-position: center, var(--browse-photo-position, 82% top);
 }
 .browse-city .select-trigger,
 .browse-page .city-description {
