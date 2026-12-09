@@ -1320,6 +1320,39 @@ nav {
 .editor-dialog {
   z-index: var(--z-editor);
 }
+.editor-dialog,
+.discard-dialog {
+  font-size: 15px;
+  line-height: 1.4;
+}
+@media (min-width: 768px) {
+  .editor-dialog {
+    width: min(484px, calc(100vw - 48px));
+    padding: 18px 20px;
+  }
+}
+@media (max-width: 767px) {
+  .editor-dialog {
+    padding: max(12px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+}
+.editor-dialog .detail-heading {
+  align-items: center;
+  margin-bottom: 9px;
+}
+.editor-dialog .detail-heading h2,
+.confirmation-dialog.discard-dialog h2 {
+  font-size: 20px;
+  line-height: 1.3;
+}
+.editor-dialog .detail-heading .button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 5px;
+}
 .confirmation-overlay {
   z-index: var(--z-confirmation-backdrop);
 }
@@ -1342,6 +1375,19 @@ nav {
 .confirmation-dialog p {
   margin-top: 16px;
   overflow-wrap: anywhere;
+}
+.discard-dialog {
+  display: grid;
+  gap: 9px;
+  width: min(400px, calc(100vw - 32px));
+  padding: 18px clamp(16px, 4vw, 20px);
+  border-radius: var(--radius);
+}
+.discard-dialog p {
+  margin-top: 0;
+}
+.discard-dialog p:not(.error-text) {
+  color: var(--muted);
 }
 .atlas-form {
   display: flex;
@@ -1382,11 +1428,6 @@ nav {
   font-size: 14px;
   margin-top: 4px;
 }
-.textarea {
-  resize: none;
-  min-height: 220px;
-  line-height: 1.55;
-}
 .form-actions {
   display: flex;
   justify-content: flex-end;
@@ -1408,25 +1449,44 @@ nav {
   gap: 8px 16px;
   margin-top: 8px;
 }
-.selection-options label {
+.selection-option {
   display: flex;
   align-items: center;
-  gap: 8px;
+}
+.selection-option label {
+  display: flex;
+  align-items: center;
   min-height: 44px;
+  padding-inline-start: 6px;
   cursor: pointer;
 }
-.selection-options input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
-  cursor: pointer;
+.checkbox {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--control-border);
+  border-radius: 4px;
+  background: var(--surface);
 }
-.selection-options input:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 3px;
+.checkbox[data-state="checked"],
+.checkbox[data-state="indeterminate"] {
+  border-color: var(--accent);
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
-.selection-options input:disabled,
-fieldset:disabled label {
+.checkbox:disabled {
+  opacity: 0.65;
+}
+.checkbox:focus-visible {
+  outline-offset: 2px;
+}
+.checkbox [data-slot="checkbox-indicator"] {
+  display: grid;
+  place-items: center;
+}
+fieldset:disabled .selection-option label {
   cursor: default;
 }
 .atlas-form summary {
@@ -1442,8 +1502,142 @@ fieldset:disabled label {
 .more-details {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  padding-top: 12px;
+  gap: 9px;
+  padding-top: 5px;
+}
+.editor-form {
+  --editor-gap: 9px;
+  --editor-input-padding-block: 7px;
+  --editor-input-line-height: 22px;
+  gap: var(--editor-gap);
+  margin-top: 0;
+}
+.editor-form .field-label {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.editor-form .field-label .muted {
+  font-size: 12px;
+  font-weight: 400;
+}
+.editor-form .input {
+  min-height: 38px;
+  margin-top: 0;
+  padding: var(--editor-input-padding-block) 10px;
+  line-height: var(--editor-input-line-height);
+}
+.editor-form .field-help {
+  min-height: 0;
+  font-size: 13px;
+}
+.editor-textarea {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* A hidden copy sizes the grid row as text wraps, including in prefilled edits. */
+.editor-textarea::after,
+.editor-textarea > .input {
+  grid-area: 1 / 1;
+  min-height: calc(
+    2 * var(--editor-input-line-height) + 2 *
+      var(--editor-input-padding-block) + 2px
+  );
+  max-height: calc(
+    5 * var(--editor-input-line-height) + 2 *
+      var(--editor-input-padding-block) + 2px
+  );
+  padding: var(--editor-input-padding-block) 10px;
+  font: inherit;
+  line-height: var(--editor-input-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  overflow-y: auto;
+}
+.editor-textarea::after {
+  content: attr(data-value) " ";
+  visibility: hidden;
+  border: 1px solid transparent;
+}
+.toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+}
+.toggle-group-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  max-width: 100%;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: start;
+}
+.toggle-group-item:hover:not(:disabled) {
+  background: var(--background);
+}
+.toggle-group-item:focus-visible {
+  outline-offset: 2px;
+}
+.toggle-group-item[data-state="on"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.toggle-group-item svg {
+  flex-shrink: 0;
+}
+.toggle-group-item[data-state="off"] .toggle-group-check,
+.toggle-group-item[data-state="on"] .toggle-group-plus {
+  display: none;
+}
+.editor-form summary {
+  width: fit-content;
+  min-height: 34px;
+  padding-block: 6px;
+  font-size: 14px;
+}
+.editor-form .selection-options {
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+.editor-form .selection-options label {
+  min-height: 34px;
+  font-size: 14px;
+}
+:is(.editor-form, .discard-dialog) .form-actions {
+  gap: 8px;
+  margin-top: 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+}
+:is(.editor-form, .discard-dialog) .form-actions .button {
+  min-height: 37px;
+  padding: 5px 12px;
+  font-size: 14px;
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .editor-form .input,
+  .editor-textarea::after {
+    font-size: 16px;
+  }
+}
+@media (pointer: coarse) {
+  .editor-dialog .detail-heading .button,
+  :is(.editor-form, .discard-dialog) .form-actions .button,
+  .editor-form .toggle-group-item,
+  .editor-form .selection-options label,
+  .editor-form summary,
+  .editor-form input.input {
+    min-height: 44px;
+  }
+  .editor-dialog .detail-heading .button {
+    min-width: 44px;
+  }
 }
 .profile-form {
   max-width: 560px;

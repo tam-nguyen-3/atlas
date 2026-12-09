@@ -1,5 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useRef } from "react";
+import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
 export function ConfirmDialog({
@@ -10,6 +11,7 @@ export function ConfirmDialog({
   confirm,
   busy = false,
   error,
+  className,
 }: {
   title: string;
   description: string;
@@ -18,6 +20,7 @@ export function ConfirmDialog({
   confirm: () => void;
   busy?: boolean;
   error?: string;
+  className?: string;
 }) {
   const cancelButton = useRef<HTMLButtonElement>(null);
   return (
@@ -30,7 +33,7 @@ export function ConfirmDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="sheet-overlay confirmation-overlay" />
         <Dialog.Content
-          className="insight-dialog confirmation-dialog"
+          className={cn("insight-dialog confirmation-dialog", className)}
           role="alertdialog"
           onOpenAutoFocus={(event) => {
             event.preventDefault();

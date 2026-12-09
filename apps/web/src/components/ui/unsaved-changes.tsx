@@ -25,6 +25,7 @@ export function useUnsavedChanges(
   }
   const confirmation = (discard || blocker.status === "blocked") && (
     <ConfirmDialog
+      className="discard-dialog"
       title={busy ? "Save in progress" : "Discard unsaved changes?"}
       description={
         busy

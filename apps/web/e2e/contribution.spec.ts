@@ -5,7 +5,7 @@ import {
   profileSchema,
   type CreateInsight,
 } from "@atlas/shared";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   test,
   expect,
@@ -36,6 +36,16 @@ async function menu(page: Page, title: string, action: string) {
   const article = page.getByRole("article", { name: title, exact: true });
   await article.getByRole("button", { name: "Insight actions" }).click();
   await page.getByRole("menuitem", { name: action, exact: true }).click();
+}
+async function visibleRows(textarea: Locator) {
+  return textarea.evaluate((element) => {
+    const style = getComputedStyle(element);
+    const verticalPadding =
+      parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    return Math.round(
+      (element.clientHeight - verticalPadding) / parseFloat(style.lineHeight),
+    );
+  });
 }
 test.beforeEach(async ({ signIn }) => {
   created = [];
@@ -69,30 +79,62 @@ test("create preserves feed filters, validates required fields, and offers View 
     name: "Create insight",
     exact: true,
   });
-  await dialog
-    .getByRole("button", { name: "Create insight", exact: true })
-    .click();
-  await expect(dialog.getByLabel("Insight", { exact: true })).toBeFocused();
-  await dialog
-    .getByLabel("Insight", { exact: true })
-    .fill("First line\n\nSecond line");
-  await dialog.getByLabel("Title", { exact: false }).fill("Created in browser");
-  await dialog.getByLabel("Food", { exact: true }).check();
-  await dialog.getByText("More details", { exact: true }).click();
-  await expect(dialog.getByLabel("Tokyo", { exact: true })).toBeChecked();
-  await dialog.getByLabel("San Francisco", { exact: true }).check();
-  await dialog
-    .getByLabel("Source URL", { exact: false })
-    .fill("https://example.com/advice");
+  const save = dialog.getByRole("button", {
+    name: "Create insight",
+    exact: true,
+  });
+  const body = dialog.getByLabel("Insight", { exact: true });
+  const title = dialog.getByLabel("Title", { exact: false });
+  const source = dialog.getByLabel("Source URL", { exact: false });
+  const moreDetails = dialog.getByText("More details", { exact: true });
+  const food = dialog.getByRole("button", { name: "Food", exact: true });
+  const transportation = dialog.getByRole("button", {
+    name: "Transportation",
+    exact: true,
+  });
+  await expect(title).toBeHidden();
+  await expect(food).toHaveAttribute("aria-pressed", "false");
+  await save.click();
+  await expect(body).toBeFocused();
+  await body.fill("First line\n\nSecond line");
+  await save.click();
+  await expect(food).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(food).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(transportation).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(transportation).toHaveAttribute("aria-pressed", "true");
+  await moreDetails.click();
+  await title.fill("Created in browser");
+  await expect(dialog.getByRole("checkbox", { name: "Tokyo" })).toBeChecked();
+  await dialog.getByText("San Francisco", { exact: true }).click();
+  await expect(
+    dialog.getByRole("checkbox", { name: "San Francisco" }),
+  ).toBeChecked();
+  await source.fill("invalid link");
+  await moreDetails.click();
+  await expect(source).toBeHidden();
+  await save.click();
+  await expect(source).toBeFocused();
+  await expect(title).toHaveValue("Created in browser");
+  await source.fill("https://example.com/advice");
+  await moreDetails.click();
   const response = page.waitForResponse(
     (res) =>
       res.url().endsWith("/api/insights") && res.request().method() === "POST",
   );
-  await dialog
-    .getByRole("button", { name: "Create insight", exact: true })
-    .click();
+  await save.click();
   const result = insightDetailSchema.parse(await (await response).json());
   created.push(result.id);
+  expect(result.categories.map(({ slug }) => slug).sort()).toEqual([
+    "food",
+    "transportation",
+  ]);
+  expect(result.cities.map(({ slug }) => slug).sort()).toEqual([
+    "san-francisco",
+    "tokyo",
+  ]);
   await expect(dialog).toHaveCount(0);
   expect(new URL(page.url()).searchParams.get("category")).toBe("food");
   expect(new URL(page.url()).searchParams.get("sort")).toBe("top");
@@ -109,10 +151,52 @@ test("create preserves feed filters, validates required fields, and offers View 
   );
 });
 
+test("the insight field grows to five rows and shrinks as the draft changes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/browse?city=tokyo");
+  await page
+    .getByRole("button", { name: "Create insight", exact: true })
+    .click();
+  const body = page
+    .getByRole("dialog", { name: "Create insight" })
+    .getByLabel("Insight", { exact: true });
+  await expect.poll(() => visibleRows(body)).toBe(2);
+
+  await body.pressSequentially("First line");
+  await body.press("Enter");
+  await body.press("Enter");
+  await expect.poll(() => visibleRows(body)).toBe(3);
+
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const pasted = "Pasted line\n".repeat(7);
+  await page.evaluate((text) => navigator.clipboard.writeText(text), pasted);
+  await body.press("ControlOrMeta+V");
+  await expect(body).toHaveValue(`First line\n\n${pasted}`);
+  await expect.poll(() => visibleRows(body)).toBe(5);
+  expect(
+    await body.evaluate(
+      (element) => element.scrollHeight > element.clientHeight,
+    ),
+  ).toBe(true);
+
+  await body.fill("x".repeat(95));
+  await expect.poll(() => visibleRows(body)).toBe(2);
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expect.poll(() => visibleRows(body)).toBe(3);
+  await body.clear();
+  await expect.poll(() => visibleRows(body)).toBe(2);
+  expect(await body.evaluate((element) => element.scrollHeight)).toBe(
+    await body.evaluate((element) => element.clientHeight),
+  );
+});
+
 test("editing clears optional fields, replaces selections, preserves places, and returns to details", async ({
   page,
 }) => {
   const insight = await create(page, {
+    body: "Saved advice\n".repeat(8).trimEnd(),
     sourceUrl: "https://example.com",
     places: [
       { googlePlaceId: "preserved-place-a" },
@@ -123,10 +207,19 @@ test("editing clears optional fields, replaces selections, preserves places, and
   await menu(page, "Managed advice", "Edit");
   await expect(page.getByRole("dialog")).toHaveCount(1);
   const editor = page.getByRole("dialog", { name: "Edit insight" });
+  await expect
+    .poll(() => visibleRows(editor.getByLabel("Insight", { exact: true })))
+    .toBe(5);
+  await expect(editor.getByText("2 saved places will be kept.")).toBeVisible();
+  await expect(
+    editor.getByRole("button", { name: "Food", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await editor.getByLabel("Title", { exact: false }).fill("");
   await editor.getByLabel("Source URL", { exact: false }).fill("");
-  await editor.getByLabel("Tokyo", { exact: true }).uncheck();
-  await editor.getByLabel("Travel", { exact: true }).check();
+  const tokyo = editor.getByRole("checkbox", { name: "Tokyo" });
+  await tokyo.press("Space");
+  await expect(tokyo).not.toBeChecked();
+  await editor.getByRole("button", { name: "Travel", exact: true }).click();
   const request = page.waitForRequest(
     (req) =>
       req.method() === "PATCH" && req.url().endsWith(`/insights/${insight.id}`),
@@ -170,7 +263,7 @@ test("dirty editor guards dismissal and Back, retains failed values, and blocks 
   await editor
     .getByLabel("Insight", { exact: true })
     .fill("Keep my unsaved advice");
-  await editor.getByLabel("Food", { exact: true }).check();
+  await editor.getByRole("button", { name: "Food", exact: true }).click();
   await editor.getByRole("button", { name: "Cancel", exact: true }).click();
   const confirmation = page.getByRole("alertdialog");
   await expect(
@@ -388,7 +481,7 @@ test("non-authors only see Copy link, including in details", async ({
   }
 });
 
-for (const width of [375, 1440])
+for (const width of [320, 1440])
   test(`contribution accessibility, nested menus, and focus at ${width}px`, async ({
     page,
   }, info) => {
@@ -398,19 +491,27 @@ for (const width of [375, 1440])
     await page
       .getByRole("button", { name: "Create insight", exact: true })
       .click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    const editor = page.getByRole("dialog", { name: "Create insight" });
+    await expect(editor).toBeVisible();
+    await editor
+      .getByRole("button", { name: "Study & Work", exact: true })
+      .click();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page
       .getByRole("dialog")
       .getByText("More details", { exact: true })
       .click();
-    await expect(page.getByLabel("Tokyo", { exact: true })).toBeChecked();
+    await expect(editor.getByRole("checkbox", { name: "Tokyo" })).toBeChecked();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole("dialog").evaluate((element) => {
       element.scrollTop = 0;
     });
     await page.screenshot({
       path: info.outputPath(`contribution-${width}.png`),
     });
+    await editor
+      .getByRole("button", { name: "Study & Work", exact: true })
+      .click();
     await page.keyboard.press("Escape");
     await expect(
       page.getByRole("button", { name: "Create insight", exact: true }),
@@ -427,10 +528,20 @@ for (const width of [375, 1440])
     await expect(
       page.getByRole("dialog", { name: "Edit insight" }),
     ).toBeVisible();
+    await expect(page.getByLabel("Title", { exact: false })).toBeVisible();
     await page.getByLabel("Insight", { exact: true }).fill("Unsaved advice");
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("alertdialog")).toBeVisible();
-    await page.getByRole("button", { name: "Discard changes" }).click();
+    const discardDialog = page.getByRole("alertdialog", {
+      name: "Discard unsaved changes?",
+    });
+    await expect(
+      discardDialog.getByRole("button", { name: "Cancel" }),
+    ).toBeFocused();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`discard-${width}.png`) });
+    await discardDialog
+      .getByRole("button", { name: "Discard changes" })
+      .click();
     await expect(
       page.getByRole("dialog", { name: "Edit insight" }),
     ).toHaveCount(0);
@@ -489,7 +600,7 @@ test("session expiry while contributing clears the private form", async ({
   await editor
     .getByLabel("Insight", { exact: true })
     .fill("Private unsaved contribution");
-  await editor.getByLabel("Food", { exact: true }).check();
+  await editor.getByRole("button", { name: "Food", exact: true }).click();
   await database("revoke-sessions");
   await editor
     .getByRole("button", { name: "Create insight", exact: true })
