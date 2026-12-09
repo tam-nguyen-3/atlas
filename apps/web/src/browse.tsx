@@ -126,173 +126,181 @@ export function Browse() {
     return <RequestState pendingLabel="Loading your cities and categories…" />;
 
   return (
-    <section aria-labelledby="browse-heading">
-      <div className="browse-heading">
-        <div>
-          <h1
-            id="browse-heading"
-            className="sr-only"
-            tabIndex={-1}
-            ref={heading}
-          >
-            Browse insights
-          </h1>
-          <AccessibleSelect
-            label="Choose a city"
-            value={state.city}
-            options={options}
-            onValueChange={(city) => {
-              rememberCity(city);
-              change({ city });
-            }}
-          />
-          <p className="city-description">
-            {state.city === "general"
-              ? "Good advice, wherever your rotation takes you."
-              : "Local knowledge. Shared by Minervans."}
-            {feed.data && " · "}
-            <span className="result-count" role="status">
-              {feed.data
-                ? `${feed.data.total.toLocaleString("en")} ${feed.data.total === 1 ? "insight" : "insights"}`
-                : ""}
-            </span>
-          </p>
-        </div>
-        <Button
-          className="desktop-create"
-          onClick={() => contribution.create(state.city)}
-        >
-          <Plus size={18} aria-hidden="true" />
-          Create insight
-        </Button>
-      </div>
-      <BrowseSearch
-        committed={state.q ?? ""}
-        navigationKey={location.href}
-        commit={(q) =>
-          change({
-            q: q || undefined,
-            sort:
-              state.sort === "top" || (state.sort === "newest" && !!state.q)
-                ? state.sort
-                : q
-                  ? "relevance"
-                  : "newest",
-          })
-        }
-      >
-        <Button
-          type="button"
-          variant="ghost"
-          aria-label="Filter and sort insights"
-          aria-expanded={filtersOpen}
-          aria-controls="browse-filters"
-          onClick={() => setFiltersOpen((value) => !value)}
-        >
-          <SlidersHorizontal size={20} aria-hidden="true" />
-        </Button>
-      </BrowseSearch>
-      {filtersOpen && (
-        <div className="browse-filters" id="browse-filters">
-          <AccessibleSelect
-            label="Sort insights"
-            value={state.sort}
-            options={[
-              { slug: "newest", name: "Newest" },
-              { slug: "top", name: "Top upvoted" },
-              ...(state.q
-                ? [{ slug: "relevance", name: "Most relevant" }]
-                : []),
-            ]}
-            onValueChange={(sort) => {
-              if (sort === "newest" || sort === "top" || sort === "relevance")
-                change({ sort });
-            }}
-          />
-        </div>
-      )}
-      <div className="category-row" role="group" aria-label="Categories">
-        <Button
-          variant="ghost"
-          aria-pressed={!state.category}
-          className={`category ${!state.category ? "selected" : ""}`}
-          onClick={() => change({ category: undefined })}
-        >
-          All insights
-        </Button>
-        {categories.data.map((category) => (
-          <Button
-            key={category.id}
-            variant="ghost"
-            aria-pressed={state.category === category.slug}
-            className={`category ${state.category === category.slug ? "selected" : ""}`}
-            onClick={() => change({ category: category.slug })}
-          >
-            {category.name}
-          </Button>
-        ))}
-      </div>
-      {state.q && state.city !== "general" && (
-        <p className="search-scope muted">
-          Searching this city and General insights.
-        </p>
-      )}
-      {feed.isError ? (
-        <RequestState
-          error={feed.error}
-          retry={() => {
-            void feed.refetch();
-          }}
-        />
-      ) : feed.isPending || correction ? (
-        <RequestState pendingLabel="Loading insights…" />
-      ) : feed.data.total === 0 ? (
-        <div className="empty-state">
-          <h2>
-            {state.q || state.category
-              ? "No matching insights"
-              : "No insights here yet"}
-          </h2>
-          <p className="muted">
-            {state.q || state.category
-              ? "Try another search or category."
-              : "Check another city or General for community advice."}
-          </p>
-          {(state.q || state.category) && (
-            <Button
-              variant="outline"
-              onClick={() =>
-                change({
-                  q: undefined,
-                  category: undefined,
-                  sort: state.sort === "relevance" ? "newest" : state.sort,
-                })
-              }
+    <section
+      aria-labelledby="browse-heading"
+      className="browse-page"
+      data-city={state.city}
+    >
+      <div className="browse-controls">
+        <div className="browse-heading">
+          <div className="browse-city">
+            <h1
+              id="browse-heading"
+              className="sr-only"
+              tabIndex={-1}
+              ref={heading}
             >
-              Clear search and category
-            </Button>
-          )}
-        </div>
-      ) : (
-        <>
-          {feed.isFetching && (
-            <p className="refresh-status muted" role="status">
-              Refreshing insights…
+              Browse insights
+            </h1>
+            <AccessibleSelect
+              label="Choose a city"
+              value={state.city}
+              options={options}
+              onValueChange={(city) => {
+                rememberCity(city);
+                change({ city });
+              }}
+            />
+            <p className="city-description">
+              {state.city === "general"
+                ? "Good advice, wherever your rotation takes you."
+                : "Local knowledge. Shared by Minervans."}
+              {feed.data && " · "}
+              <span className="result-count" role="status">
+                {feed.data
+                  ? `${feed.data.total.toLocaleString("en")} ${feed.data.total === 1 ? "insight" : "insights"}`
+                  : ""}
+              </span>
             </p>
-          )}
-          <InsightRows
-            items={feed.data.items}
-            open={(element) => {
-              opener.current = element;
+          </div>
+          <Button
+            className="desktop-create"
+            onClick={() => contribution.create(state.city)}
+          >
+            <Plus size={18} aria-hidden="true" />
+            Create insight
+          </Button>
+        </div>
+        <BrowseSearch
+          committed={state.q ?? ""}
+          navigationKey={location.href}
+          commit={(q) =>
+            change({
+              q: q || undefined,
+              sort:
+                state.sort === "top" || (state.sort === "newest" && !!state.q)
+                  ? state.sort
+                  : q
+                    ? "relevance"
+                    : "newest",
+            })
+          }
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            aria-label="Filter and sort insights"
+            aria-expanded={filtersOpen}
+            aria-controls="browse-filters"
+            onClick={() => setFiltersOpen((value) => !value)}
+          >
+            <SlidersHorizontal size={20} aria-hidden="true" />
+          </Button>
+        </BrowseSearch>
+        {filtersOpen && (
+          <div className="browse-filters" id="browse-filters">
+            <AccessibleSelect
+              label="Sort insights"
+              value={state.sort}
+              options={[
+                { slug: "newest", name: "Newest" },
+                { slug: "top", name: "Top upvoted" },
+                ...(state.q
+                  ? [{ slug: "relevance", name: "Most relevant" }]
+                  : []),
+              ]}
+              onValueChange={(sort) => {
+                if (sort === "newest" || sort === "top" || sort === "relevance")
+                  change({ sort });
+              }}
+            />
+          </div>
+        )}
+        <div className="category-row" role="group" aria-label="Categories">
+          <Button
+            variant="ghost"
+            aria-pressed={!state.category}
+            className={`category ${!state.category ? "selected" : ""}`}
+            onClick={() => change({ category: undefined })}
+          >
+            All insights
+          </Button>
+          {categories.data.map((category) => (
+            <Button
+              key={category.id}
+              variant="ghost"
+              aria-pressed={state.category === category.slug}
+              className={`category ${state.category === category.slug ? "selected" : ""}`}
+              onClick={() => change({ category: category.slug })}
+            >
+              {category.name}
+            </Button>
+          ))}
+        </div>
+        {state.q && state.city !== "general" && (
+          <p className="search-scope muted">
+            Searching this city and General insights.
+          </p>
+        )}
+      </div>
+      <div className="browse-results">
+        {feed.isError ? (
+          <RequestState
+            error={feed.error}
+            retry={() => {
+              void feed.refetch();
             }}
           />
-          <InsightPagination
-            page={state.page}
-            total={feed.data.total}
-            change={(page) => change({ page }, false)}
-          />
-        </>
-      )}
+        ) : feed.isPending || correction ? (
+          <RequestState pendingLabel="Loading insights…" />
+        ) : feed.data.total === 0 ? (
+          <div className="empty-state">
+            <h2>
+              {state.q || state.category
+                ? "No matching insights"
+                : "No insights here yet"}
+            </h2>
+            <p className="muted">
+              {state.q || state.category
+                ? "Try another search or category."
+                : "Check another city or General for community advice."}
+            </p>
+            {(state.q || state.category) && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  change({
+                    q: undefined,
+                    category: undefined,
+                    sort: state.sort === "relevance" ? "newest" : state.sort,
+                  })
+                }
+              >
+                Clear search and category
+              </Button>
+            )}
+          </div>
+        ) : (
+          <>
+            {feed.isFetching && (
+              <p className="refresh-status muted" role="status">
+                Refreshing insights…
+              </p>
+            )}
+            <InsightRows
+              items={feed.data.items}
+              open={(element) => {
+                opener.current = element;
+              }}
+            />
+            <InsightPagination
+              page={state.page}
+              total={feed.data.total}
+              change={(page) => change({ page }, false)}
+            />
+          </>
+        )}
+      </div>
       <Button
         className="floating-create"
         aria-label="Create insight"

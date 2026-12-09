@@ -27,6 +27,39 @@ async function chooseCity(page: Page, name: string) {
 }
 const row = (page: Page, title: string) =>
   page.getByRole("article", { name: title, exact: true, includeHidden: true });
+const backdropCities = [
+  { slug: "tokyo", name: "Tokyo" },
+  { slug: "buenos-aires", name: "Buenos Aires" },
+  { slug: "san-francisco", name: "San Francisco" },
+];
+const backdropAsset =
+  /\/(?:tokyo|buenos-aires|san-francisco)-(?:mobile|desktop)(?:-[\w-]+)?\.webp(?:\?.*)?$/;
+const browsePage = (page: Page) =>
+  page.getByRole("region", { name: "Browse insights" });
+const backdropStyle = (
+  page: Page,
+  property:
+    "backgroundImage" | "backgroundColor" | "content" = "backgroundImage",
+) =>
+  browsePage(page).evaluate(
+    (element, property) => getComputedStyle(element, "::before")[property],
+    property,
+  );
+const fadeStart = (page: Page) =>
+  browsePage(page).evaluate((element) => {
+    const gradient = getComputedStyle(element, "::before").backgroundImage;
+    const stop = gradient.match(/rgba\(0, 0, 0, 0\) ([\d.]+)px/);
+    if (!stop)
+      throw new Error("Expected a transparent gradient stop in pixels");
+    return element.getBoundingClientRect().top + Number(stop[1]);
+  });
+const cityPickerInset = (page: Page) =>
+  page.getByRole("combobox", { name: "Choose a city" }).evaluate((picker) => {
+    const browse = picker.closest(".browse-page")!;
+    return (
+      picker.getBoundingClientRect().top - browse.getBoundingClientRect().top
+    );
+  });
 
 test.beforeEach(async ({ signIn }) => {
   created = [];
@@ -104,9 +137,226 @@ test("city versus General search scope, category, sorting, clear, and history", 
   }
 });
 
+for (const width of [375, 1440]) {
+  test(`city backdrops follow Browse navigation at ${width}px`, async ({
+    page,
+  }, info) => {
+    const size = width < 768 ? "mobile" : "desktop";
+    const title = "Landmark backdrop insight";
+    await page.setViewportSize({ width, height: 800 });
+    for (let index = 0; index < 8; index++) {
+      await create(page, {
+        title: `Backdrop scroll row ${index + 1}`,
+        citySlugs: backdropCities.map(({ slug }) => slug),
+      });
+    }
+    await create(page, {
+      title,
+      citySlugs: backdropCities.map(({ slug }) => slug),
+    });
+    await create(page, { title, citySlugs: [] });
+
+    await page.route(backdropAsset, (route) => route.continue());
+    const assets: string[] = [];
+    page.on("request", (request) => {
+      if (backdropAsset.test(request.url())) assets.push(request.url());
+    });
+    await page.goto("/browse?city=general");
+    await expect(row(page, title)).toBeVisible();
+    await expect
+      .poll(() => cityPickerInset(page))
+      .toBe(size === "mobile" ? 12 : 32);
+    expect(await backdropStyle(page)).not.toContain("url(");
+    expect(assets).toEqual([]);
+    await page.screenshot({ path: info.outputPath(`general-${width}.png`) });
+
+    async function captureCity(
+      slug: string,
+      viewportWidth: number,
+      visit: () => Promise<unknown>,
+    ) {
+      const mobile = viewportWidth < 768;
+      const assetName = `${slug}-${mobile ? "mobile" : "desktop"}`;
+      const response = page.waitForResponse(
+        (candidate) =>
+          backdropAsset.test(candidate.url()) &&
+          candidate.url().includes(assetName),
+      );
+      await visit();
+      const photo = await response;
+      expect(photo.ok()).toBe(true);
+      await photo.finished();
+      await expect(row(page, title)).toBeInViewport();
+      expect(await backdropStyle(page)).toContain(assetName);
+      await expect.poll(() => cityPickerInset(page)).toBe(mobile ? 36 : 64);
+      const picker = page.getByRole("combobox", { name: "Choose a city" });
+      const headingColor = "rgb(36, 36, 36)";
+      await expect(picker).toHaveCSS("color", headingColor);
+      await expect(picker.locator("svg")).toHaveCSS(
+        "color",
+        slug === "san-francisco" ? headingColor : "rgb(120, 87, 0)",
+      );
+      await expect(page.locator(".city-description")).toHaveCSS(
+        "color",
+        headingColor,
+      );
+      expect(await fadeStart(page)).toBeCloseTo(816);
+      await page.screenshot({
+        path: info.outputPath(`${slug}-${viewportWidth}.png`),
+      });
+    }
+
+    for (const [index, city] of backdropCities.entries()) {
+      await captureCity(city.slug, width, () =>
+        index === 0
+          ? page.goto(`/browse?city=${city.slug}`)
+          : chooseCity(page, city.name),
+      );
+    }
+    expect(assets).toHaveLength(backdropCities.length);
+
+    await page.goBack();
+    await expect
+      .poll(() => backdropStyle(page))
+      .toContain(`buenos-aires-${size}`);
+    await page.goForward();
+    await expect
+      .poll(() => backdropStyle(page))
+      .toContain(`san-francisco-${size}`);
+
+    const transparent = "rgba(0, 0, 0, 0)";
+    for (const element of [
+      page.getByRole("combobox", { name: "Choose a city" }),
+      page.locator(".city-description"),
+      page.getByRole("textbox", { name: "Search insights" }),
+    ]) {
+      await expect(element).toHaveCSS("background-color", transparent);
+    }
+    const surface = "rgb(255, 255, 255)";
+    const selected = "rgb(255, 247, 220)";
+    for (const [element, fill] of [
+      [page.getByRole("search"), surface],
+      [page.getByRole("button", { name: "Food", exact: true }), surface],
+      [
+        page.getByRole("button", { name: "All insights", pressed: true }),
+        selected,
+      ],
+      [row(page, title).getByText("Food", { exact: true }), selected],
+      [page.locator(".browse-results"), surface],
+    ] as const) {
+      await expect(element).toHaveCSS("background-color", fill);
+    }
+
+    const initialFadeStart = await fadeStart(page);
+    await page.evaluate(() => window.scrollTo(0, 240));
+    const scroll = await page.evaluate(() => scrollY);
+    expect(scroll).toBeGreaterThan(0);
+    expect(await fadeStart(page)).toBeCloseTo(initialFadeStart - scroll);
+    await page.screenshot({
+      path: info.outputPath(`backdrop-scrolled-${width}.png`),
+    });
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    if (size === "mobile") {
+      await page
+        .getByRole("button", { name: "Filter and sort insights" })
+        .click();
+      await expect(
+        page.getByRole("combobox", { name: "Sort insights" }),
+      ).toHaveCSS("background-color", surface);
+      expect(await fadeStart(page)).toBeCloseTo(initialFadeStart);
+      await page.screenshot({ path: info.outputPath("filters-375.png") });
+
+      for (const breakpoint of [767, 768]) {
+        await page.setViewportSize({ width: breakpoint, height: 800 });
+        for (const city of backdropCities) {
+          await captureCity(city.slug, breakpoint, () =>
+            page.goto(`/browse?city=${city.slug}`),
+          );
+          expect(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= innerWidth,
+            ),
+          ).toBe(true);
+        }
+      }
+    }
+  });
+}
+
+test("a delayed or failed backdrop keeps the first insight in place", async ({
+  page,
+}, info) => {
+  const title = "Insight with a slow backdrop";
+  await page.setViewportSize({ width: 375, height: 800 });
+  await create(page, { title });
+  const tokyoMobile = /\/tokyo-mobile(?:-[\w-]+)?\.webp(?:\?.*)?$/;
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(tokyoMobile, async (route) => {
+    await delayed;
+    await route.continue();
+  });
+
+  const loading = page.waitForRequest(tokyoMobile);
+  const loaded = page.waitForResponse(tokyoMobile);
+  const insight = row(page, title);
+  let initialTop: number | undefined;
+  try {
+    await page.goto("/browse?city=tokyo", { waitUntil: "domcontentloaded" });
+    await loading;
+    await expect(insight).toBeVisible();
+    await expect.poll(() => cityPickerInset(page)).toBe(36);
+    await page.evaluate(() => document.fonts.ready);
+    initialTop = (await insight.boundingBox())?.y;
+    expect(initialTop).toBeDefined();
+  } finally {
+    release();
+  }
+  await (await loaded).finished();
+  expect((await insight.boundingBox())?.y).toBe(initialTop);
+
+  await page.unroute(tokyoMobile);
+  await page.route(tokyoMobile, (route) => route.abort());
+  const failed = page.waitForEvent("requestfailed", (request) =>
+    tokyoMobile.test(request.url()),
+  );
+  await page.reload();
+  await failed;
+  await expect(insight).toBeVisible();
+  await expect.poll(() => cityPickerInset(page)).toBe(36);
+  expect((await insight.boundingBox())?.y).toBe(initialTop);
+  const picker = page.getByRole("combobox", { name: "Choose a city" });
+  await expect(picker).toHaveCSS("color", "rgb(36, 36, 36)");
+  expect(await backdropStyle(page, "backgroundColor")).toBe(
+    "rgb(255, 255, 255)",
+  );
+  await page.keyboard.press("Tab");
+  await picker.focus();
+  await expect(picker).toHaveCSS("outline-color", "rgb(120, 87, 0)");
+  await page.screenshot({ path: info.outputPath("backdrop-unavailable.png") });
+
+  // A one-result feed still has room below the fold to finish the fade.
+  const photoHeight = await browsePage(page).evaluate((section) =>
+    Number.parseFloat(getComputedStyle(section, "::before").height),
+  );
+  const browseBounds = await browsePage(page).boundingBox();
+  expect(browseBounds!.height).toBeGreaterThanOrEqual(photoHeight);
+  expect(await fadeStart(page)).toBeCloseTo(816);
+
+  await page.emulateMedia({ forcedColors: "active" });
+  await expect.poll(() => cityPickerInset(page)).toBe(12);
+  await expect.poll(() => backdropStyle(page, "content")).toBe("none");
+  await expect(
+    insight.getByRole("link", { name: /^Read insight/ }),
+  ).toBeVisible();
+});
+
 test("numbered pagination, URL normalization, and out-of-range correction", async ({
   page,
-}) => {
+}, info) => {
   for (let index = 0; index < 22; index++)
     await create(page, { title: `Paged insight ${index}` });
   await page.goto("/browse?city=tokyo&page=2");
@@ -155,6 +405,12 @@ test("numbered pagination, URL normalization, and out-of-range correction", asyn
   await page.getByRole("button", { name: "Shopping", exact: true }).click();
   await expect(page.getByText("No matching insights")).toBeVisible();
   expect(new URL(page.url()).searchParams.get("page")).toBe("1");
+
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/browse?city=tokyo");
+  await expect(page.getByRole("article")).toHaveCount(20);
+  await page.getByRole("article").nth(5).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("mobile-feed-scrolled.png") });
 });
 
 test("details preserve filters, scroll, focus, refresh, direct entry, and history", async ({
