@@ -65,7 +65,8 @@ pnpm build                                # Builds all packages
 - Screens with no wireframe (sign-up, sign-in, profile, "my insights", edit, delete) follow the existing wireframe style.
 - `docs/plan.md` splits each phase into **Agent** and **You** steps. Do only the Agent steps, and ask the user for the rest (accounts, secrets, production migrations).
 - Tick a plan box when its step is done. If a decision changes the scope, update the affected spec too.
-- When completing a feature slice, add a concise review map to its verification notes: key files, core behavior changes, and what reviewers should check. Link it from this guide's Current state section, and include the review starting points and verification results in the handoff. Keep detailed implementation summaries out of this guide.
+- Put a concise review map directly in the PR. List the key files, what changed, and what reviewers should check. Include verification results and attach screenshots for UI changes.
+- Keep routine verification notes in the PR. Create `*-verification.md` files under `docs/` only when the user requests them. Include review starting points and verification results in the handoff.
 - Free-tier limits and Google terms in `docs/architecture.md` were checked on 2026-11-04 and can change. Check them again before relying on them.
 
 ## Architecture
