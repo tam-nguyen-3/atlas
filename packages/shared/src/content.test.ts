@@ -71,7 +71,7 @@ test.each([
   { places: [{ googlePlaceId: " " }] },
   { places: [{ googlePlaceId: "id", name: "Forbidden" }] },
   { places: [{ googlePlaceId: "id" }, { googlePlaceId: " id " }] },
-  { places: Array.from({ length: 6 }, (_, i) => ({ googlePlaceId: `${i}` })) },
+  { places: Array.from({ length: 11 }, (_, i) => ({ googlePlaceId: `${i}` })) },
   { authorId: "forbidden" },
 ])("rejects invalid create field %j", (input) => {
   expect(createInsightSchema.safeParse({ ...valid, ...input }).success).toBe(
@@ -88,7 +88,7 @@ test("accepts exact write limits", () => {
       body: "x".repeat(5000),
       title: "x".repeat(120),
       citySlugs: Array.from({ length: 10 }, (_, i) => `${i}`),
-      places: Array.from({ length: 5 }, (_, i) => ({ googlePlaceId: `${i}` })),
+      places: Array.from({ length: 10 }, (_, i) => ({ googlePlaceId: `${i}` })),
     }).success,
   ).toBe(true);
 });

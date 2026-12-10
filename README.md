@@ -54,7 +54,7 @@ BETTER_AUTH_URL=http://localhost:3000
 WEB_ORIGIN=http://localhost:5173
 ```
 
-The Google Maps key and test-user credentials are not needed to run the current app locally. Keep real secrets out of version control.
+To try place tagging, set `VITE_GOOGLE_MAPS_API_KEY` in the root `.env` or override it in `apps/web/.env.local`, then restart Vite. Use a browser key restricted to the local site and the required Google APIs. See the [place tagging verification notes](docs/design/google-places-verification.md#live-google-check). Keep real secrets out of version control.
 
 ### Prepare the database
 

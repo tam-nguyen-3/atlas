@@ -28,7 +28,7 @@ repository/database
 | Database | PostgreSQL, Drizzle ORM, `drizzle-kit` migrations |
 | Auth | Better Auth with email and password and its Drizzle adapter; sessions stored in Postgres |
 | Search | Postgres full-text search with a `tsvector` column and GIN index, queried with `websearch_to_tsquery` |
-| Places (planned) | Places API (New) autocomplete (`AutocompleteSuggestion`), loaded through `@vis.gl/react-google-maps` (`useMapsLibrary`), with a shadcn combobox |
+| Places | Places API (New) autocomplete (`AutocompleteSuggestion`), loaded through `@vis.gl/react-google-maps` (`useMapsLibrary`), with an inline cmdk combobox |
 | Testing | Vitest, Playwright, and a real Postgres for tests |
 | Lint and format | ESLint with `typescript-eslint`, and Prettier |
 | CI | GitHub Actions runs lint, formatting, type checks, Vitest, build, and Playwright with Postgres as a service container |
@@ -75,7 +75,7 @@ pnpm workspace:
 - Add `pg_trgm` only if testing shows typos are a real problem.
 
 ## Places notes
-Atlas already stores place IDs and shows place counts in the feed. Browser autocomplete and live place cards are planned for [Phase 7](plan.md#phase-7-google-places).
+The Create insight form loads autocomplete when the user opens **Tag places**. Atlas stores place IDs and shows place counts in the feed. Live place cards are planned for [Phase 7](plan.md#phase-7-google-places).
 
 - Use Places API (New) and restrict the browser key by site and API. [Legacy API availability](https://developers.google.com/maps/documentation/places/web-service/legacy/overview-legacy)
 - Use one token per autocomplete session. End it with a Place Details Essentials field such as `formattedAddress`. An IDs-only call or an abandoned session leaves autocomplete billed per request. A session-ending call with any Pro field, including `displayName`, is billed at Enterprise + Atmosphere. [Session pricing](https://developers.google.com/maps/documentation/javascript/session-pricing)

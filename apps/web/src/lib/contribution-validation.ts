@@ -1,6 +1,13 @@
-import { createInsightSchema, updateProfileSchema } from "@atlas/shared";
+import {
+  createInsightSchema,
+  placeSchema,
+  updateProfileSchema,
+} from "@atlas/shared";
 import { z } from "zod";
 const optional = (value: string) => value.trim() || null;
+const draftPlaceSchema = placeSchema.extend({ name: z.string() });
+export type DraftPlace = z.infer<typeof draftPlaceSchema>;
+
 export const insightFormSchema = z
   .object({
     title: z.string(),
@@ -8,12 +15,13 @@ export const insightFormSchema = z
     sourceUrl: z.string(),
     categorySlugs: z.array(z.string()),
     citySlugs: z.array(z.string()),
+    places: z.array(draftPlaceSchema).default([]),
   })
-  .transform((values): z.input<typeof createInsightSchema> => ({
+  .transform(({ places, ...values }): z.input<typeof createInsightSchema> => ({
     ...values,
     title: optional(values.title),
     sourceUrl: optional(values.sourceUrl),
-    places: [],
+    places: places.map(({ googlePlaceId }) => ({ googlePlaceId })),
   }))
   .pipe(createInsightSchema);
 export const profileFormSchema = z

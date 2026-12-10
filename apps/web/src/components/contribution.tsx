@@ -18,6 +18,7 @@ import { useServices } from "@/lib/app-context";
 import { detailOptions } from "@/lib/insights";
 import { insightFormSchema } from "@/lib/contribution-validation";
 import { ClientError, errorMessage, isCancellation } from "@/lib/errors";
+import { PlacePicker } from "./place-picker";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Textarea } from "./ui/textarea";
@@ -321,6 +322,7 @@ function InsightEditor({
       citySlugs:
         insight?.cities.map((item) => item.slug) ??
         (city && city !== "general" ? [city] : []),
+      places: [],
     },
   });
   const busy = form.formState.isSubmitting;
@@ -380,6 +382,14 @@ function InsightEditor({
         <Dialog.Overlay className="sheet-overlay editor-overlay" />
         <Dialog.Content
           className="insight-dialog editor-dialog"
+          onEscapeKeyDown={(event) => {
+            // Let Escape close the inline search before it can dismiss the editor.
+            if (
+              event.target instanceof Element &&
+              event.target.closest("[data-place-search]")
+            )
+              event.preventDefault();
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             restoreFocus();
@@ -529,62 +539,80 @@ function InsightEditor({
                   </div>
                 )}
               />
-              <details
-                ref={details}
-                open={detailsOpen}
-                onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
-              >
-                <summary>More details</summary>
-                <div className="more-details">
-                  <div>
-                    <label className="field-label" htmlFor="insight-title">
-                      Title <span className="muted">(optional)</span>
-                    </label>
-                    <Input {...inputProps("title")} maxLength={120} />
-                    {form.formState.errors.title && (
-                      <p
-                        className="field-help error-text"
-                        id="insight-title-help"
-                      >
-                        Use a title with no more than 120 characters.
-                      </p>
-                    )}
-                  </div>
+              <div className="editor-options">
+                {!insight && (
                   <Controller
                     control={form.control}
-                    name="citySlugs"
-                    render={({ field, fieldState }) => (
-                      <MultiSelection
-                        id="cities"
-                        legend="Cities"
-                        options={cities.data}
-                        value={field.value}
+                    name="places"
+                    render={({ field }) => (
+                      <PlacePicker
+                        value={field.value ?? []}
                         onChange={field.onChange}
                         disabled={busy}
-                        error={
-                          fieldState.error
-                            ? "Choose up to 10 cities."
-                            : undefined
-                        }
                       />
                     )}
                   />
-                  <div>
-                    <label className="field-label" htmlFor="insight-sourceUrl">
-                      Source URL <span className="muted">(optional)</span>
-                    </label>
-                    <Input {...inputProps("sourceUrl")} type="url" />
-                    {form.formState.errors.sourceUrl && (
-                      <p
-                        className="field-help error-text"
-                        id="insight-sourceUrl-help"
+                )}
+                <details
+                  ref={details}
+                  open={detailsOpen}
+                  onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+                >
+                  <summary>More details</summary>
+                  <div className="more-details">
+                    <div>
+                      <label className="field-label" htmlFor="insight-title">
+                        Title <span className="muted">(optional)</span>
+                      </label>
+                      <Input {...inputProps("title")} maxLength={120} />
+                      {form.formState.errors.title && (
+                        <p
+                          className="field-help error-text"
+                          id="insight-title-help"
+                        >
+                          Use a title with no more than 120 characters.
+                        </p>
+                      )}
+                    </div>
+                    <Controller
+                      control={form.control}
+                      name="citySlugs"
+                      render={({ field, fieldState }) => (
+                        <MultiSelection
+                          id="cities"
+                          legend="Cities"
+                          options={cities.data}
+                          value={field.value}
+                          onChange={field.onChange}
+                          disabled={busy}
+                          error={
+                            fieldState.error
+                              ? "Choose up to 10 cities."
+                              : undefined
+                          }
+                        />
+                      )}
+                    />
+                    <div>
+                      <label
+                        className="field-label"
+                        htmlFor="insight-sourceUrl"
                       >
-                        Use a complete http:// or https:// URL.
-                      </p>
-                    )}
+                        Source URL <span className="muted">(optional)</span>
+                      </label>
+                      <Input {...inputProps("sourceUrl")} type="url" />
+                      {form.formState.errors.sourceUrl && (
+                        <p
+                          className="field-help error-text"
+                          id="insight-sourceUrl-help"
+                        >
+                          Use a complete http:// or https:// URL.
+                        </p>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </details>
+                </details>
+              </div>
               {insight && insight.places.length > 0 && (
                 <p className="muted">
                   {insight.places.length} saved{" "}
