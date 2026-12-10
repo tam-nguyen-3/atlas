@@ -366,10 +366,15 @@ test("My insights spans cities, uses shared details, and corrects pagination aft
   await page.goto("/profile?page=2");
   await expect(page.getByRole("article")).toHaveCount(1);
   const lastTitle = await page.getByRole("article").getAttribute("aria-label");
-  await page
+  const read = page
     .getByRole("article")
-    .getByRole("link", { name: /^Read insight/ })
-    .click();
+    .getByRole("link", { name: /^Read insight/ });
+  await read.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(read).toBeFocused();
+  await page.goForward();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -482,10 +487,12 @@ test("non-authors only see Copy link, including in details", async ({
 });
 
 for (const width of [320, 1440])
-  test(`contribution accessibility, nested menus, and focus at ${width}px`, async ({
+  test(`contribution accessibility and nested My insights dialogs at ${width}px`, async ({
     page,
   }, info) => {
-    await create(page, { title: "Long advice 日本語 ".repeat(6) });
+    const title = "Long advice 日本語 ".repeat(6).trimEnd();
+    const body = `First paragraph.\n\n${"More advice for the next rotation. ".repeat(26).trimEnd()}`;
+    await create(page, { title, body, citySlugs: [] });
     await page.setViewportSize({ width, height: 850 });
     await page.goto("/browse?city=tokyo");
     await page
@@ -516,14 +523,32 @@ for (const width of [320, 1440])
     await expect(
       page.getByRole("button", { name: "Create insight", exact: true }),
     ).toBeFocused();
-    await page
+    await page.goto("/profile");
+    const read = page
       .getByRole("article")
-      .getByRole("link", { name: /^Read insight/ })
-      .click();
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Insight actions" })
-      .click();
+      .getByRole("link", { name: /^Read insight/ });
+    await read.press("Enter");
+    const detail = page.getByRole("dialog", { name: title });
+    const advice = detail.locator(".insight-prose");
+    const general = detail.getByText("General", { exact: true });
+    const actions = detail.getByRole("button", { name: "Insight actions" });
+    await expect(advice).toBeInViewport();
+    await expect(advice).toHaveJSProperty("textContent", body);
+    await expect(general).toBeVisible();
+    expect((await general.boundingBox())!.y).toBeGreaterThan(
+      (await advice.boundingBox())!.y + (await advice.boundingBox())!.height,
+    );
+    await expect(detail.getByRole("link", { name: /View source/ })).toHaveCount(
+      0,
+    );
+    await expect(detail.locator(".place-count")).toHaveCount(0);
+    await expect(
+      detail.getByText("Place details are coming soon."),
+    ).toHaveCount(0);
+    await page.screenshot({
+      path: info.outputPath(`my-insight-detail-${width}.png`),
+    });
+    await actions.press("Enter");
     await page.getByRole("menuitem", { name: "Edit", exact: true }).click();
     await expect(
       page.getByRole("dialog", { name: "Edit insight" }),
@@ -545,9 +570,10 @@ for (const width of [320, 1440])
     await expect(
       page.getByRole("dialog", { name: "Edit insight" }),
     ).toHaveCount(0);
+    await expect(actions).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await page.goto("/profile");
+    await expect(read).toBeFocused();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.screenshot({
       path: info.outputPath(`profile-${width}.png`),

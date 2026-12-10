@@ -132,3 +132,27 @@ The browser suite captures General and all three landmarks at 375 and 1440 CSS
 pixels, the three crops on both sides of the 768 px breakpoint, open mobile
 filters, a failed image, and scrolled views. Captures regenerate under
 `apps/web/test-results/development` and `apps/web/test-results/production`.
+
+## Compact insight detail review map
+
+Open an insight from Browse and from My insights at 320 and 1440 CSS pixels.
+Use a long title and multi-paragraph advice with several tags to check wrapping
+and reading order. Check the source link, vote, and place count when available,
+then close with Escape or Back and confirm focus returns to the list. From the
+insight menu, open Edit, make a change, and dismiss it to check that the Discard
+confirmation opens above the editor and returns focus to the insight menu.
+
+| Start here | What to review |
+| --- | --- |
+| [`insight-dialog.tsx`](../../apps/web/src/components/insight-dialog.tsx) and [`insight.tsx`](../../apps/web/src/components/insight.tsx) | The title and header actions come first, followed by full advice, optional source, voting and place information, and a compact metadata footer. |
+| [`styles.css`](../../apps/web/src/styles.css) | Details share the Quick compose 20 px heading and 18 × 20 px desktop padding. The dialog is up to 600 px wide with 16 px advice, compact fallback states, and full-screen mobile layout with safe-area padding and 44 px touch targets. |
+| [`browse.spec.ts`](../../apps/web/e2e/browse.spec.ts) and [`contribution.spec.ts`](../../apps/web/e2e/contribution.spec.ts) | Checks cover long content and metadata, optional information, loading, retry, missing insights, keyboard focus, history, and nested Edit and Discard. |
+
+The browser suite captures the top and footer of Browse details, details in My
+insights, and the nested Discard confirmation. Captures regenerate under
+`apps/web/test-results/development` and `apps/web/test-results/production`.
+
+All 299 Vitest tests and all 60 Chromium checks per mode passed. The browser
+suite used mocked Google Places and reported zero axe violations in the detail
+and nested confirmation checks. Formatting, lint, type checks, and the production
+build passed.
