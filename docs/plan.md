@@ -12,6 +12,7 @@ Review notes for the [shell](design/foundation-verification.md), [Browse](design
 - [ ] **You** — Choose city artwork and the General treatment, and approve the artwork for use ([#3](https://github.com/tam-nguyen-3/atlas/issues/3)). Decide what onboarding guidance to add and whether users can skip or replay it ([#5](https://github.com/tam-nguyen-3/atlas/issues/5)).
 - [ ] **Agent** — Tighten layout spacing ([#4](https://github.com/tam-nguyen-3/atlas/issues/4)), add approved city artwork, and implement the agreed onboarding changes and review fixes.
 - [x] **Agent** — Implement and verify [Quick compose for Create and Edit](design/contribution-verification.md#quick-compose-review-map).
+- [x] **Agent** — Implement and verify the [compact insight detail dialog](design/browse-verification.md#compact-insight-detail-review-map).
 - [ ] **Agent** — Verify desktop and mobile layouts, WCAG 2.2 AA behavior, and changes in browser tests. Record design conventions and a review map.
 
 ## Phase 7: Google Places
