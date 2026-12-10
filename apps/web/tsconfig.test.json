@@ -4,7 +4,7 @@
     "noEmit": true,
     "composite": false,
     "rootDir": ".",
-    "types": ["vite/client", "node"]
+    "types": ["vite/client", "node", "google.maps"]
   },
   "include": [
     "src/**/*.test.ts",

@@ -356,6 +356,28 @@ test("author-only hard deletion cascades joins and votes, retaining places", asy
   status(await request("GET", `/api/insights/${row.id}`), 404);
 });
 
+test("saves ten ordered places and rejects eleven on create or edit", async () => {
+  const tags = Array.from({ length: 10 }, (_, index) => ({
+    googlePlaceId: `place-${10 - index}`,
+  }));
+  const row = await create({ places: tags });
+  expect(row.places).toEqual(tags);
+  expect((await get(row.id)).places).toEqual(tags);
+  expect((await feed("city=tokyo")).items[0]?.placeCount).toBe(10);
+
+  const overflow = [...tags, { googlePlaceId: "extra" }];
+  status(
+    await request("POST", "/api/insights", { ...base, places: overflow }),
+    400,
+  );
+  status(
+    await request("PATCH", `/api/insights/${row.id}`, { places: overflow }),
+    400,
+  );
+  expect((await get(row.id)).places).toEqual(tags);
+  expect(await db.select().from(places)).toHaveLength(10);
+});
+
 test("rejects invalid writes and unknown slugs without changes", async () => {
   const row = await create();
   for (const invalid of [

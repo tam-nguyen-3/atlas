@@ -17,7 +17,9 @@ Review notes for the [shell](design/foundation-verification.md), [Browse](design
 ## Phase 7: Google Places
 
 - [ ] **You** — Enable billing, Places API (New), and Maps JavaScript API. Set browser key restrictions, quotas, and budget alerts.
-- [ ] **Agent** — Build optional place tagging and live place cards with attribution and a fallback when lookup fails. Follow the [Places notes](architecture.md#places-notes).
+- [x] **Agent** — Add optional tagging for up to 10 places in Create insight and verify it with mocked Google responses. See the [review map](design/google-places-verification.md#review-map).
+- [ ] **You** — Verify live autocomplete with a restricted key. See the [live Google check](design/google-places-verification.md#live-google-check).
+- [ ] **Agent** — Add place tagging to Edit and render live place cards with attribution and a fallback when lookup fails. Follow the [Places notes](architecture.md#places-notes).
 
 ## Phase 8: Deployment
 

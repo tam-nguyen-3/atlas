@@ -25,7 +25,7 @@ Target users: current and incoming Minerva students, and alumni
 - Browsing, keyword search, and category filtering.
 - Creating, editing, and deleting your own insights.
 - Upvoting insights. There are no downvotes.
-- Optional Google Maps place tagging and live place details are planned for [Phase 7](plan.md#phase-7-google-places).
+- Optional Google Maps place tagging is available when creating an insight with a configured Maps key. Live place cards are planned for [Phase 7](plan.md#phase-7-google-places).
 - **Agent** and **Discover** nav items that link to empty placeholders until those features are built.
 
 ## Later iterations
@@ -45,7 +45,7 @@ Target users: current and incoming Minerva students, and alumni
 2. Browse by city or General, search or filter by category, and open an insight.
 3. Contribute: create an insight with body text and one or more categories
    - The currently selected city is prefilled and can be changed to several cities or none.
-   - Title and source URL are optional. Place tagging will also be optional when available.
+   - Title and source URL are optional. Use **Tag places** to search for up to 10 places and remove any tag before posting.
    - Authors can edit their own insights and permanently delete them.
 4. Interact: open an insight -> upvote it, or remove the upvote
 5. Share or manage: open the insight's three-dot menu from a feed row, insight details, or My insights

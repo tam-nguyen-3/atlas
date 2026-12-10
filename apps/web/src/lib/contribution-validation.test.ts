@@ -42,6 +42,20 @@ test("contribution accepts multiple categories and cities and HTTP(S) sources", 
     }).sourceUrl,
   ).toBe("https://example.com");
 });
+test("contribution sends ordered place IDs without the display labels", () => {
+  expect(
+    insightFormSchema.parse({
+      ...values,
+      places: [
+        { googlePlaceId: " opaque-library ", name: "Library" },
+        { googlePlaceId: "opaque-park", name: "Park" },
+      ],
+    }).places,
+  ).toEqual([
+    { googlePlaceId: "opaque-library" },
+    { googlePlaceId: "opaque-park" },
+  ]);
+});
 test("profile trims display name and clears cohort without weakening server rules", () => {
   expect(
     profileFormSchema.parse({ displayName: " Ada ", cohort: " " }),

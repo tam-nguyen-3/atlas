@@ -5,9 +5,10 @@ const text = z.string().trim().min(1);
 const distinct = (values: string[]) => new Set(values).size === values.length;
 const slugs = z.array(text).refine(distinct, "Duplicate selections");
 export const placeSchema = z.strictObject({ googlePlaceId: text });
+export const MAX_INSIGHT_PLACES = 10;
 const placeList = z
   .array(placeSchema)
-  .max(5)
+  .max(MAX_INSIGHT_PLACES)
   .refine(
     (values) => distinct(values.map((place) => place.googlePlaceId)),
     "Duplicate place IDs",

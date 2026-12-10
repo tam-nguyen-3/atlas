@@ -1601,6 +1601,106 @@ fieldset:disabled .selection-option label {
   padding-block: 6px;
   font-size: 14px;
 }
+.editor-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--editor-gap) 16px;
+}
+.editor-options:has(> .place-picker[data-expanded="false"]):not(
+    :has(> details[open])
+  ) {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+.place-picker {
+  min-width: 0;
+}
+.place-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 0;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+.place-picker-trigger:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.place-search {
+  margin-top: 4px;
+}
+.place-suggestions {
+  overflow-y: auto;
+  max-height: 13rem;
+  margin-top: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.place-suggestions [cmdk-item] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.place-suggestions [cmdk-item] + [cmdk-item] {
+  border-top: 1px solid var(--border);
+}
+.place-suggestions [aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.place-suggestion-context {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.place-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.place-tags li {
+  min-width: 0;
+}
+.place-tag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 4px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--background);
+  font-size: 13px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.place-tag:hover:not(:disabled) {
+  border-color: var(--control-border);
+}
+.place-tag svg {
+  flex-shrink: 0;
+}
+.place-attribution {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-family: Roboto, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: end;
+}
 .editor-form .selection-options {
   gap: 4px 12px;
   margin-top: 4px;
@@ -1631,6 +1731,9 @@ fieldset:disabled .selection-option label {
   :is(.editor-form, .discard-dialog) .form-actions .button,
   .editor-form .toggle-group-item,
   .editor-form .selection-options label,
+  .place-picker-trigger,
+  .place-tag,
+  .place-suggestions [cmdk-item],
   .editor-form summary,
   .editor-form input.input {
     min-height: 44px;

@@ -104,7 +104,7 @@ These rules apply to POST and PATCH insight bodies:
 | `citySlugs` | Array of at most 10 distinct existing city slugs; `[]` means General; `general` is not a stored city slug | Required |
 | `title` | String, 1–120 characters after trimming, or `null` | Optional; defaults to `null` |
 | `sourceUrl` | Absolute URL using only `http` or `https`, or `null` | Optional; defaults to `null` |
-| `places` | Array of at most 5 `{ googlePlaceId }` objects, each containing a distinct nonempty string ID | Optional; defaults to `[]` |
+| `places` | Array of at most 10 `{ googlePlaceId }` objects, each containing a distinct nonempty string ID | Optional; defaults to `[]` |
 
 Only `title` and `sourceUrl` accept `null`. Every create or edit is atomic: the insight, association changes, and any new reusable place records all succeed together or are rolled back. Successful edits set `updatedAt`; votes do not.
 
@@ -162,7 +162,7 @@ Returns 200 with the [details shape](#insight-response-shapes), or 404 if the in
 Permanently deletes the insight and cascades to its category, city, place, and vote associations. Reusable place records remain. Returns 204 without a body, 403 for a non-author, or 404 if the insight does not exist. Repeating a successful deletion returns 404.
 
 ## Places
-Use the insight routes to save place IDs. The API exposes place IDs in insight details and a place count in the feed. Browser autocomplete and live place details are planned for [Phase 7](plan.md#phase-7-google-places). Both will call Google directly from the browser. See [Places notes](architecture.md#places-notes).
+Use the insight routes to save place IDs. The API exposes place IDs in insight details and a place count in the feed. The Create insight form calls Google directly for autocomplete. Live place cards are planned for [Phase 7](plan.md#phase-7-google-places). See [Places notes](architecture.md#places-notes).
 
 - Create or reuse a place by its unique `googlePlaceId`, including when simultaneous saves reference the same ID. Place IDs are opaque nonempty strings; the API does not call Google to verify them.
 - Save insight-place associations in the supplied array order and return them in that order in details. Reordering an edited array changes that order.
