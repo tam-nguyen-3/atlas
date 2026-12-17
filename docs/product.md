@@ -25,7 +25,7 @@ Target users: current and incoming Minerva students, and alumni
 - Browsing, keyword search, and category filtering.
 - Creating, editing, and deleting your own insights.
 - Upvoting insights. There are no downvotes.
-- Optional Google Maps place tagging is available when creating an insight with a configured Maps key. Live place cards are planned for [Phase 7](plan.md#phase-7-google-places).
+- Optional Google Maps place tagging is available when creating an insight with a configured Maps key. Insight details show a carousel of tagged places in selection order. Cards link to Google Maps and show the neighborhood or short address. Failed lookups show “Place unavailable”.
 - **Agent** and **Discover** nav items that link to empty placeholders until those features are built.
 
 ## Later iterations

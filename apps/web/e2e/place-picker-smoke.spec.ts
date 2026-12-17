@@ -15,7 +15,39 @@ for (const width of [320, 1440]) {
       route.abort(),
     );
     await page.addInitScript(() => {
+      const calls: string[] = [];
+      Object.assign(window, { placeCalls: calls });
       const places = {
+        Place: class {
+          id: string;
+          constructor({ id }: { id: string }) {
+            this.id = id;
+          }
+          async fetchFields() {
+            calls.push(this.id);
+            if (this.id === "missing") throw new Error("Missing place");
+            if (this.id === "slow")
+              await new Promise((resolve) =>
+                window.addEventListener("resolve-place", resolve, {
+                  once: true,
+                }),
+              );
+            Object.assign(this, {
+              displayName:
+                this.id === "library"
+                  ? "Main Library"
+                  : this.id === "ferry"
+                    ? "Ferry Building"
+                    : "A long place name that must wrap within the card " +
+                      this.id,
+              shortFormattedAddress: "1 Market St",
+              addressComponents:
+                this.id === "library"
+                  ? [{ types: ["neighborhood"], longText: "Civic Center" }]
+                  : [],
+            });
+          }
+        },
         AutocompleteSessionToken: class {},
         AutocompleteSuggestion: {
           fetchAutocompleteSuggestions: () =>
@@ -108,6 +140,81 @@ for (const width of [320, 1440]) {
         { googlePlaceId: "library" },
         { googlePlaceId: "ferry" },
       ]);
+      const url = "/browse?city=general&insight=" + insight.id;
+      await page.goto(url);
+      const cards = page.getByRole("region", { name: "Tagged places" });
+      const next = cards.getByRole("button", { name: "Next place" });
+      const previous = cards.getByRole("button", { name: "Previous place" });
+      const library = cards.getByRole("link", { name: /Main Library/ });
+      await expect(library).toContainText("Civic Center");
+      await expect(library).toHaveAttribute(
+        "href",
+        /query=Main\+Library&query_place_id=library/,
+      );
+      await expect(cards.getByText("1 Market St")).toHaveCount(1);
+      await expect(next).toHaveCount(width === 320 ? 1 : 0);
+      await expect(cards.getByRole("link").last()).toBeInViewport({
+        ratio: width === 320 ? 0.01 : 0.98,
+      });
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+      await page.screenshot({
+        path: info.outputPath("cards-" + width + ".png"),
+      });
+      const calls = () =>
+        page.evaluate(() => Reflect.get(window, "placeCalls") as string[]);
+      for (const count of [0, 1, 3, 10]) {
+        const ids = [
+          "library",
+          "slow",
+          "missing",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+        ].slice(0, count);
+        await page.route("**/api/insights/" + insight.id, (route) =>
+          route.fulfill({
+            json: {
+              ...insight,
+              places: ids.map((googlePlaceId) => ({ googlePlaceId })),
+            },
+          }),
+        );
+        await page.reload();
+        await expect(
+          page.getByRole("dialog").getByText(insight.body),
+        ).toBeVisible();
+        await expect.poll(calls).toEqual(ids);
+        await page.unroute("**/api/insights/" + insight.id);
+        if (!count) {
+          await expect(cards).toHaveCount(0);
+          continue;
+        }
+        await expect(library).toBeVisible();
+        if (count === 1) {
+          await expect(next).toHaveCount(0);
+          continue;
+        }
+        await expect(cards.getByText("Place unavailable")).toHaveCount(1);
+        await expect(cards.getByLabel("Loading place")).toHaveCount(1);
+        await page.evaluate(() =>
+          window.dispatchEvent(new Event("resolve-place")),
+        );
+        await expect(cards.getByLabel("Loading place")).toHaveCount(0);
+        await expect(previous).toBeDisabled();
+        await next.press("ArrowRight");
+        await expect(previous).toBeEnabled();
+        for (let i = 1; i < count - (width === 320 ? 1 : 2); i++)
+          await next.click();
+        await expect(next).toBeDisabled();
+        await expect(cards.getByRole("group").last()).toBeInViewport({
+          ratio: 0.98,
+        });
+        expect(await calls()).toEqual(ids);
+      }
     } finally {
       await page.request.delete(`/api/insights/${insight.id}`, {
         headers: { Origin: "http://localhost:5174" },

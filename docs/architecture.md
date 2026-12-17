@@ -75,7 +75,7 @@ pnpm workspace:
 - Add `pg_trgm` only if testing shows typos are a real problem.
 
 ## Places notes
-The Create insight form loads autocomplete when the user opens **Tag places**. Atlas stores place IDs and shows place counts in the feed. Live place cards are planned for [Phase 7](plan.md#phase-7-google-places).
+The Create insight form loads autocomplete when the user opens **Tag places**. Atlas stores place IDs and shows place counts in the feed. The insight dialog starts one standalone lookup per tag when opened, up to 10 in parallel. Each card keeps its saved position. Closing the dialog discards the results.
 
 - Use Places API (New) and restrict the browser key by site and API. [Legacy API availability](https://developers.google.com/maps/documentation/places/web-service/legacy/overview-legacy)
 - Use one token per autocomplete session. End it with a Place Details Essentials field such as `formattedAddress`. An IDs-only call or an abandoned session leaves autocomplete billed per request. A session-ending call with any Pro field, including `displayName`, is billed at Enterprise + Atmosphere. [Session pricing](https://developers.google.com/maps/documentation/javascript/session-pricing)

@@ -23,4 +23,10 @@
 1. Enable billing, Maps JavaScript API, and Places API (New). Restrict the browser key to these APIs and the site you use for the check. [Google setup](https://developers.google.com/maps/documentation/javascript/place-get-started) · [Key restrictions](https://developers.google.com/maps/api-security-best-practices)
 2. Put `VITE_GOOGLE_MAPS_API_KEY` in the ignored root `.env` or override it in `apps/web/.env.local`, then restart `pnpm dev:web`. [Local startup](../../README.md#run-locally)
 3. Open Create insight and select **Tag places**. Search for two known places, select both, then hide search and remove one. Confirm that its chip disappears and the other stays visible.
-4. Publish the insight and check for a count of one. Live place name and address cards are a separate [Phase 7 item](../plan.md#phase-7-google-places).
+4. Publish the insight and check for a count of one. Open the insight from Browse and My insights. Confirm the card name, neighborhood or short address, attribution and Google Maps destination. Check that the feed makes no detail lookups.
+
+## Place card review map
+
+- [Insight dialog](../../apps/web/src/components/insight-dialog.tsx) and [tagged places](../../apps/web/src/components/tagged-places.tsx) use the ordered IDs from the detail response. Check that zero tags hide the section and a single tag fills the width. Each opening can trigger up to ten standalone Pro lookups, including offscreen cards.
+- [Carousel](../../apps/web/src/components/ui/carousel.tsx) and [styles](../../apps/web/src/styles.css) show two cards on desktop and a partial preview of the next card on mobile. Check swipe, keyboard controls, disabled endpoints and vertical scrolling.
+- [Component tests](../../apps/web/src/components/tagged-places.test.tsx) cover missing configuration, failures, the request cap and late responses after closing. [Browser checks](../../apps/web/e2e/place-picker-smoke.spec.ts) use mocked Google data at 320px and 1440px. Verify a delayed card and an unavailable card retain their positions as others load.

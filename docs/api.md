@@ -162,7 +162,7 @@ Returns 200 with the [details shape](#insight-response-shapes), or 404 if the in
 Permanently deletes the insight and cascades to its category, city, place, and vote associations. Reusable place records remain. Returns 204 without a body, 403 for a non-author, or 404 if the insight does not exist. Repeating a successful deletion returns 404.
 
 ## Places
-Use the insight routes to save place IDs. The API exposes place IDs in insight details and a place count in the feed. The Create insight form calls Google directly for autocomplete. Live place cards are planned for [Phase 7](plan.md#phase-7-google-places). See [Places notes](architecture.md#places-notes).
+Use the insight routes to save place IDs. The API exposes place IDs in insight details and a place count in the feed. The Create insight form calls Google directly for autocomplete. The browser resolves card details directly with Google when an insight opens. See [Places notes](architecture.md#places-notes).
 
 - Create or reuse a place by its unique `googlePlaceId`, including when simultaneous saves reference the same ID. Place IDs are opaque nonempty strings; the API does not call Google to verify them.
 - Save insight-place associations in the supplied array order and return them in that order in details. Reordering an edited array changes that order.

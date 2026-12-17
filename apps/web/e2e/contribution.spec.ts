@@ -543,7 +543,7 @@ for (const width of [320, 1440])
     );
     await expect(detail.locator(".place-count")).toHaveCount(0);
     await expect(
-      detail.getByText("Place details are coming soon."),
+      detail.getByRole("region", { name: "Tagged places" }),
     ).toHaveCount(0);
     await page.screenshot({
       path: info.outputPath(`my-insight-detail-${width}.png`),

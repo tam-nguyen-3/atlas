@@ -8,6 +8,7 @@ import { ClientError } from "@/lib/errors";
 import { Button } from "./ui/button";
 import { RequestState } from "./ui/request-state";
 import { InsightActions, InsightMetadata } from "./insight";
+import { TaggedPlaces } from "./tagged-places";
 import { InsightMenu } from "./insight-menu";
 
 export function InsightDialog({
@@ -98,11 +99,7 @@ export function InsightDialog({
                   )
                 }
               />
-              {detail.data.places.length > 0 && (
-                <p className="places-upcoming muted">
-                  Place details are coming soon.
-                </p>
-              )}
+              <TaggedPlaces key={id} places={detail.data.places} />
               <InsightMetadata insight={detail.data} />
             </div>
           )}
