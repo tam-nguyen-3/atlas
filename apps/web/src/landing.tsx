@@ -3,8 +3,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import sanFrancisco from "./assets/scrapbook/san-francisco-photo.webp";
+import sanFranciscoSmall from "./assets/scrapbook/san-francisco-photo-320.webp";
 import tokyo from "./assets/scrapbook/tokyo-photo.webp";
+import tokyoSmall from "./assets/scrapbook/tokyo-photo-320.webp";
 import buenosAires from "./assets/scrapbook/buenos-aires-photo.webp";
+import buenosAiresSmall from "./assets/scrapbook/buenos-aires-photo-320.webp";
 import "./landing.css";
 
 // Unsplash License. San Francisco by Sam (1UkWgsyj5_g), Tokyo by Ayumi
@@ -13,12 +16,19 @@ const photos = [
   {
     city: "San Francisco",
     src: sanFrancisco,
+    smallSrc: sanFranciscoSmall,
     alt: "Cable car tracks on a steep street",
   },
-  { city: "Tokyo", src: tokyo, alt: "Neon signs lighting a Shibuya alley" },
+  {
+    city: "Tokyo",
+    src: tokyo,
+    smallSrc: tokyoSmall,
+    alt: "Neon signs lighting a Shibuya alley",
+  },
   {
     city: "Buenos Aires",
     src: buenosAires,
+    smallSrc: buenosAiresSmall,
     alt: "People gathering outside a colorful building in Caminito",
   },
 ];
@@ -67,14 +77,22 @@ export function Landing() {
                 step(dx < 0 ? 1 : -1);
             }}
           >
-            {photos.map(({ city, src, alt }, index) => (
+            {photos.map(({ city, src, smallSrc, alt }, index) => (
               <figure
                 className="scrapbook-photo"
                 key={city}
                 data-city={index}
                 data-depth={(index - active + photos.length) % photos.length}
               >
-                <img src={src} alt={alt} draggable={false} />
+                <img
+                  src={src}
+                  srcSet={`${smallSrc} 320w, ${src} 560w`}
+                  sizes="(max-width: 900px) clamp(153px, calc(56vw - 18px), 264px), clamp(156px, 19.3vw, 309px)"
+                  alt={alt}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  decoding="async"
+                  draggable={false}
+                />
                 <figcaption>{city}</figcaption>
               </figure>
             ))}
