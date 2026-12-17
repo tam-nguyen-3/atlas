@@ -20,7 +20,7 @@ Target users: current and incoming Minerva students, and alumni
 # Scope
 
 ## In scope
-- Email and password sign-up and sign-in through Better Auth, limited to `minerva.edu` and `uni.minerva.edu` addresses and enforced on the server. All content requires sign-in.
+- Email and password sign-up and sign-in through Better Auth, limited to `minerva.edu` and `uni.minerva.edu` addresses and enforced on the server. Student content requires sign-in. Signed-out visits to the homepage show a public introduction with links to sign up and log in. Protected links still open sign-in and preserve the destination.
 - City selection, including a **General** option for insights with no city.
 - Browsing, keyword search, and category filtering.
 - Creating, editing, and deleting your own insights.

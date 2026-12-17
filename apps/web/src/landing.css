@@ -1,0 +1,313 @@
+.scrapbook {
+  min-height: 100svh;
+  isolation: isolate;
+  overflow: clip;
+  /* Cream-tinted Paper 237 by Texturelabs, https://texturelabs.org/textures/paper_237/ */
+  background: #faf6ed url("./assets/scrapbook/paper.webp") repeat;
+}
+.scrapbook-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 1600px);
+  margin-inline: auto;
+  padding: 20px clamp(20px, 4vw, 64px);
+}
+.scrapbook-stage {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-height: max(610px, calc(100svh - 86px));
+  max-width: 1600px;
+  margin-inline: auto;
+}
+.scrapbook-copy {
+  position: relative;
+  z-index: 2;
+  width: min(52%, 680px);
+  padding: 32px 0 60px;
+  text-align: center;
+  animation: scrapbook-enter 400ms ease-out both;
+}
+.scrapbook-copy h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.6rem, 5.4vw, 5.75rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.066em;
+  text-wrap: balance;
+}
+.scrapbook-copy h1 em {
+  display: block;
+  color: var(--accent);
+  font-style: normal;
+}
+.scrapbook-copy p {
+  max-width: 34ch;
+  margin: 22px auto 24px;
+  color: #52483c;
+  font-size: clamp(1.08rem, 1.6vw, 1.4rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.scrapbook-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.scrapbook-actions .button {
+  min-height: 48px;
+  padding-inline: 20px;
+}
+.scrapbook-actions svg {
+  width: 18px;
+}
+.scrapbook-gallery,
+.scrapbook-photos,
+.scrapbook-extras {
+  position: absolute;
+  inset: 0;
+}
+.scrapbook-extras {
+  pointer-events: none;
+}
+.scrapbook-navigation {
+  display: none;
+}
+.scrapbook-photo {
+  position: absolute;
+  z-index: 1;
+  width: clamp(170px, 21vw, 335px);
+  margin: 0;
+  padding: clamp(7px, 0.85vw, 13px);
+  box-shadow:
+    0 8px 20px #45331a35,
+    0 1px 2px #45331a30;
+  background: #fffdf6;
+  transform: rotate(var(--angle));
+  transition: transform 240ms ease;
+}
+.scrapbook-photo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -9%;
+  left: 25%;
+  width: 50%;
+  aspect-ratio: 3;
+  background: var(--tape) center / contain no-repeat;
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.scrapbook-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.16;
+  object-fit: cover;
+  background: #e5dbca;
+}
+.scrapbook-photo figcaption {
+  padding-top: 5px;
+  color: #473427;
+  text-align: center;
+  font:
+    italic 500 clamp(1.1rem, 1.8vw, 1.85rem) / 1.2 "Bradley Hand",
+    "Segoe Print",
+    cursive;
+}
+.scrapbook-photo[data-city="0"] {
+  --angle: -9deg;
+  --tape: url("./assets/scrapbook/masking-tape-cream.webp");
+  left: -1%;
+  top: 8%;
+}
+.scrapbook-photo[data-city="1"] {
+  --angle: 10deg;
+  --tape: url("./assets/scrapbook/masking-tape-honey.webp");
+  right: -0.5%;
+  top: 34%;
+}
+.scrapbook-photo[data-city="2"] {
+  --angle: 7deg;
+  --tape: url("./assets/scrapbook/masking-tape-amber.webp");
+  bottom: 3%;
+  left: 5%;
+}
+.scrapbook-ticket,
+.scrapbook-object {
+  position: absolute;
+  display: block;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 4px 4px #45331a39);
+  transform: rotate(var(--angle));
+}
+.scrapbook-ticket {
+  z-index: 1;
+  width: clamp(110px, 16vw, 250px);
+  aspect-ratio: 2;
+}
+.scrapbook-ticket-sf {
+  --angle: 13deg;
+  top: 47%;
+  left: 8%;
+  width: clamp(110px, 14vw, 220px);
+  background-image: url("./assets/scrapbook/san-francisco-transit-ticket.webp");
+}
+.scrapbook-ticket-tokyo {
+  --angle: 12deg;
+  top: 3%;
+  right: 7%;
+  background-image: url("./assets/scrapbook/tokyo-transit-ticket.webp");
+}
+.scrapbook-ticket-tokyo::before {
+  content: "";
+  position: absolute;
+  inset: -22% auto auto 20%;
+  width: 50%;
+  aspect-ratio: 3;
+  transform: rotate(-16deg);
+  background: url("./assets/scrapbook/masking-tape-butter.webp") center /
+    contain no-repeat;
+}
+.scrapbook-ticket-ba {
+  --angle: -10deg;
+  right: 5%;
+  bottom: 3%;
+  background-image: url("./assets/scrapbook/buenos-aires-transit-ticket.webp");
+}
+.scrapbook-object {
+  z-index: 1;
+  width: clamp(120px, 15vw, 240px);
+  aspect-ratio: 1.5;
+}
+.scrapbook-object-sf {
+  --angle: -6deg;
+  top: 48%;
+  left: -2%;
+  background-image: url("./assets/scrapbook/san-francisco-cable-car.webp");
+}
+.scrapbook-object-tokyo {
+  --angle: -7deg;
+  top: 10%;
+  right: -0.5%;
+  width: clamp(56px, 7.5vw, 120px);
+  aspect-ratio: 0.75;
+  background-image: url("./assets/scrapbook/tokyo-vending-machine.webp");
+}
+.scrapbook-object-ba {
+  --angle: 4deg;
+  right: 16%;
+  bottom: 1%;
+  background-image: url("./assets/scrapbook/buenos-aires-colectivo.webp");
+}
+@keyframes scrapbook-enter {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (min-width: 901px) and (hover: hover) {
+  .scrapbook-photo:hover {
+    transform: translateY(-5px) rotate(var(--angle));
+  }
+}
+@media (max-width: 900px) {
+  .scrapbook-stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 22px 20px 40px;
+  }
+  .scrapbook-gallery,
+  .scrapbook-photos {
+    position: relative;
+    inset: auto;
+    width: min(100%, 390px);
+  }
+  .scrapbook-photos {
+    height: clamp(216px, calc(57vw + 24px), 329px);
+    touch-action: pan-y pinch-zoom;
+  }
+  .scrapbook-photo[data-city] {
+    inset: 10px auto auto 50%;
+    width: clamp(171px, 56vw, 282px);
+    padding: 9px;
+    transform: translateX(calc(-50% + var(--offset, 0px))) rotate(var(--angle));
+  }
+  .scrapbook-photo[data-depth="0"] {
+    --angle: -3deg;
+    z-index: 3;
+  }
+  .scrapbook-photo[data-depth="1"] {
+    --angle: 10deg;
+    --offset: 26px;
+    z-index: 2;
+  }
+  .scrapbook-photo[data-depth="2"] {
+    --angle: -12deg;
+    --offset: -24px;
+    z-index: 1;
+  }
+  .scrapbook-photo figcaption {
+    font-size: clamp(1.1rem, 5vw, 1.55rem);
+  }
+  .scrapbook-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 3px;
+  }
+  .scrapbook-navigation .button {
+    background: #fffdf6;
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .scrapbook-navigation svg {
+    width: 17px;
+  }
+  .scrapbook-dots {
+    display: flex;
+    gap: 7px;
+  }
+  .scrapbook-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #96836c;
+  }
+  .scrapbook-dots i[data-active="true"] {
+    background: var(--accent);
+    transform: scale(1.35);
+  }
+  .scrapbook-extras {
+    display: none;
+  }
+  .scrapbook-copy {
+    width: min(100%, 590px);
+    padding: 24px 0 0;
+  }
+  .scrapbook-copy h1 {
+    font-size: clamp(2.25rem, 8vw, 4.25rem);
+  }
+  .scrapbook-copy p {
+    margin: 14px auto 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrapbook-copy {
+    animation: none;
+  }
+  .scrapbook-photo {
+    transition: none;
+  }
+}

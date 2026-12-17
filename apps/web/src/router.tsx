@@ -18,6 +18,7 @@ import { useServices } from "./lib/app-context";
 import { safeReturnTo } from "./lib/auth-validation";
 import type { Session } from "./lib/session";
 import { AuthScreen } from "./auth-screen";
+import { Landing } from "./landing";
 import { Browse } from "./browse";
 import { Profile } from "./profile";
 import { Onboarding } from "./onboarding";
@@ -231,8 +232,18 @@ const rootRoute = createRootRouteWithContext<{ session: Session }>()({
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  beforeLoad: ({ search }) =>
-    redirect({ to: "/browse", search, replace: true }),
+  beforeLoad: async ({ context, search }) => {
+    if (await context.session.verify()) {
+      return redirect({ to: "/browse", search, replace: true });
+    }
+  },
+  component: Landing,
+  pendingComponent: () => (
+    <Frame>
+      <RequestState pendingLabel="Confirming your session…" />
+    </Frame>
+  ),
+  errorComponent: ProtectedError,
 });
 const protectedRoute = createRoute({
   getParentRoute: () => rootRoute,
