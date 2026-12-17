@@ -3,7 +3,7 @@ import prettier from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/", "**/coverage/", "**/.types/"] },
+  { ignores: ["**/dist/", "**/coverage/", "**/.types/", ".agents/skills/"] },
   js.configs.recommended,
   {
     files: ["**/*.{ts,tsx}"],
