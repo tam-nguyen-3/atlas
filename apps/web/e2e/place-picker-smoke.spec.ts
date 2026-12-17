@@ -143,8 +143,6 @@ for (const width of [320, 1440]) {
       const url = "/browse?city=general&insight=" + insight.id;
       await page.goto(url);
       const cards = page.getByRole("region", { name: "Tagged places" });
-      const next = cards.getByRole("button", { name: "Next place" });
-      const previous = cards.getByRole("button", { name: "Previous place" });
       const library = cards.getByRole("link", { name: /Main Library/ });
       await expect(library).toContainText("Civic Center");
       await expect(library).toHaveAttribute(
@@ -152,7 +150,15 @@ for (const width of [320, 1440]) {
         /query=Main\+Library&query_place_id=library/,
       );
       await expect(cards.getByText("1 Market St")).toHaveCount(1);
-      await expect(next).toHaveCount(width === 320 ? 1 : 0);
+      await expect(cards.getByRole("button")).toHaveCount(0);
+      await expect(library.getByText("Main Library")).toHaveCSS(
+        "font-size",
+        "14px",
+      );
+      await expect(library.getByText("Civic Center")).toHaveCSS(
+        "font-size",
+        "13px",
+      );
       await expect(cards.getByRole("link").last()).toBeInViewport({
         ratio: width === 320 ? 0.01 : 0.98,
       });
@@ -195,7 +201,7 @@ for (const width of [320, 1440]) {
         }
         await expect(library).toBeVisible();
         if (count === 1) {
-          await expect(next).toHaveCount(0);
+          await expect(library).toBeInViewport({ ratio: 0.98 });
           continue;
         }
         await expect(cards.getByText("Place unavailable")).toHaveCount(1);
@@ -204,12 +210,9 @@ for (const width of [320, 1440]) {
           window.dispatchEvent(new Event("resolve-place")),
         );
         await expect(cards.getByLabel("Loading place")).toHaveCount(0);
-        await expect(previous).toBeDisabled();
-        await next.press("ArrowRight");
-        await expect(previous).toBeEnabled();
-        for (let i = 1; i < count - (width === 320 ? 1 : 2); i++)
-          await next.click();
-        await expect(next).toBeDisabled();
+        await library.focus();
+        for (let i = 0; i < count - (width === 320 ? 1 : 2); i++)
+          await page.keyboard.press("ArrowRight");
         await expect(cards.getByRole("group").last()).toBeInViewport({
           ratio: 0.98,
         });

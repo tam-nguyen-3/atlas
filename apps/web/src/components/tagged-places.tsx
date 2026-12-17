@@ -5,15 +5,9 @@ import {
   useApiLoadingStatus,
   useMapsLibrary,
 } from "@vis.gl/react-google-maps";
-import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { ArrowUpRight, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Button } from "./ui/button";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  useCarousel,
-} from "./ui/carousel";
+import { Carousel, CarouselContent, CarouselItem } from "./ui/carousel";
 import { Item } from "./ui/item";
 import { Skeleton } from "./ui/skeleton";
 
@@ -133,36 +127,6 @@ function PlaceSlide({
   return <PlaceCard id={id} place={failed ? null : details} />;
 }
 
-function PlaceHeading() {
-  const { canScrollPrev, canScrollNext, scrollPrev, scrollNext } =
-    useCarousel();
-  return (
-    <div className="mb-3 flex items-center gap-2">
-      <h3 className="mr-auto font-bold">Tagged places</h3>
-      {(canScrollNext || canScrollPrev) && (
-        <>
-          <Button
-            variant="outline"
-            aria-label="Previous place"
-            disabled={!canScrollPrev}
-            onClick={scrollPrev}
-          >
-            <ChevronLeft aria-hidden size={20} />
-          </Button>
-          <Button
-            variant="outline"
-            aria-label="Next place"
-            disabled={!canScrollNext}
-            onClick={scrollNext}
-          >
-            <ChevronRight aria-hidden size={20} />
-          </Button>
-        </>
-      )}
-    </div>
-  );
-}
-
 function PlaceCarousel({
   places,
   library = null,
@@ -178,7 +142,6 @@ function PlaceCarousel({
       className="tagged-places"
       opts={{ align: "start" }}
     >
-      <PlaceHeading />
       <CarouselContent>
         {places.map(({ googlePlaceId }, index) => (
           <CarouselItem

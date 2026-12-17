@@ -28,5 +28,5 @@
 ## Place card review map
 
 - [Insight dialog](../../apps/web/src/components/insight-dialog.tsx) and [tagged places](../../apps/web/src/components/tagged-places.tsx) use the ordered IDs from the detail response. Check that zero tags hide the section and a single tag fills the width. Each opening can trigger up to ten standalone Pro lookups, including offscreen cards.
-- [Carousel](../../apps/web/src/components/ui/carousel.tsx) and [styles](../../apps/web/src/styles.css) show two cards on desktop and a partial preview of the next card on mobile. Check swipe, keyboard controls, disabled endpoints and vertical scrolling.
+- [Carousel](../../apps/web/src/components/ui/carousel.tsx) and [styles](../../apps/web/src/styles.css) show two cards on desktop and a partial preview of the next card on mobile. Check swipe, arrow keys from a focused place link, and vertical scrolling.
 - [Component tests](../../apps/web/src/components/tagged-places.test.tsx) cover missing configuration, failures, the request cap and late responses after closing. [Browser checks](../../apps/web/e2e/place-picker-smoke.spec.ts) use mocked Google data at 320px and 1440px. Verify a delayed card and an unavailable card retain their positions as others load.
