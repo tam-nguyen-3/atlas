@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { safeReturnTo, signInSchema, signUpSchema } from "./auth-validation";
+import {
+  safeReturnTo,
+  signInSchema,
+  signUpSchema,
+} from "@/lib/auth-validation";
 
 const valid = {
   name: " Ada ",

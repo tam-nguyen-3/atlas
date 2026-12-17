@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CITY_STORAGE_KEY, rememberCity, resolveCity } from "./city";
+import { CITY_STORAGE_KEY, rememberCity, resolveCity } from "@/lib/city";
 const options = [
   { slug: "san-francisco", name: "San Francisco" },
   { slug: "tokyo", name: "Tokyo" },

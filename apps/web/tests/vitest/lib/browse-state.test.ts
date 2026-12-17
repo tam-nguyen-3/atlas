@@ -6,7 +6,7 @@ import {
   isCanonicalBrowseSearch,
   parseRouteSearch,
   stringifyRouteSearch,
-} from "./browse-state";
+} from "@/lib/browse-state";
 const cities = [
   { slug: "san-francisco", name: "San Francisco" },
   { slug: "tokyo", name: "Tokyo" },

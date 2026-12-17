@@ -7,11 +7,11 @@
     "types": ["vite/client", "node", "google.maps"]
   },
   "include": [
-    "src/**/*.test.ts",
-    "src/**/*.test.tsx",
+    "tests/vitest/**/*.test.ts",
+    "tests/vitest/**/*.test.tsx",
     "vite.config.ts",
     "playwright.config.ts",
-    "e2e/**/*.ts"
+    "tests/e2e/**/*.ts"
   ],
   "exclude": [],
   "references": [

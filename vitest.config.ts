@@ -38,7 +38,7 @@ export default defineConfig({
           name: "web",
           root: "apps/web",
           environment: "jsdom",
-          include: ["src/**/*.test.{ts,tsx}"],
+          include: ["tests/vitest/**/*.test.{ts,tsx}"],
         },
       },
     ],

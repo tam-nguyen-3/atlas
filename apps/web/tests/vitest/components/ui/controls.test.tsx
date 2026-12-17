@@ -2,8 +2,8 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, expect, test } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { NavigationSheet } from "./sheet";
-import { Button } from "./button";
+import { NavigationSheet } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
 afterEach(cleanup);
 test("navigation sheet closes with Escape and restores trigger focus", async () => {
   const user = userEvent.setup();

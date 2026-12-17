@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { useState, type ReactNode } from "react";
 import type { DraftPlace } from "@/lib/contribution-validation";
-import { PlacePicker } from "./place-picker";
+import { PlacePicker } from "@/components/place-picker";
 
 const maps = vi.hoisted(() => ({
   search: vi.fn<

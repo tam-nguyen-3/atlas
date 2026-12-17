@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { CompleteOnboarding, Profile } from "@atlas/shared";
-import { OnboardingFlow } from "./onboarding";
+import { OnboardingFlow } from "@/onboarding";
 
 afterEach(() => {
   cleanup();

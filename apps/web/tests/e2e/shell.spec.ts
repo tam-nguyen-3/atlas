@@ -147,7 +147,7 @@ test("runtime excludes fixtures and fetches real reference data", async ({
   expect(apiRequests).toContain("/api/insights");
   expect(apiRequests).not.toContain("/api/auth/get-session");
   if (process.env.ATLAS_BROWSER_MODE === "production") {
-    const directory = new URL("../dist/assets/", import.meta.url);
+    const directory = new URL("../../dist/assets/", import.meta.url);
     const files = (await readdir(directory)).filter((file) =>
       file.endsWith(".js"),
     );

@@ -9,8 +9,8 @@
 | [Place picker](../../apps/web/src/components/place-picker.tsx) and [styles](../../apps/web/src/styles.css) | Open search with the keyboard. Check focus, the place name and secondary location text, Google Maps attribution, and the maximum of 10. Close search and remove a tag. |
 | [Create insight form](../../apps/web/src/components/contribution.tsx) and [form validation](../../apps/web/src/lib/contribution-validation.ts) | Add a tag to a blank draft and cancel to trigger discard confirmation. Publish a draft with multiple places and confirm the existing create request contains only their ordered IDs. A later text edit preserves those IDs. |
 | [Shared contract](../../packages/shared/src/content.ts) and [API tests](../../apps/api/src/insights/content.test.ts) | Check that 10 distinct IDs save and 11 are rejected, and that details return the ordered IDs while the feed returns their count. |
-| [Picker tests](../../apps/web/src/components/place-picker.test.tsx) | Check keyboard selection, fresh session tokens, closing search, removal, duplicate prevention, the place limit, stale results, and posting when search is unavailable. |
-| [Picker browser smoke checks](../../apps/web/e2e/place-picker-smoke.spec.ts) | Use mocked Google suggestions and the real Atlas API to check focus, draft discard, accessibility, and an ordered save at 320px and 1440px. |
+| [Picker tests](../../apps/web/tests/vitest/components/place-picker.test.tsx) | Check keyboard selection, fresh session tokens, closing search, removal, duplicate prevention, the place limit, stale results, and posting when search is unavailable. |
+| [Picker browser smoke checks](../../apps/web/tests/e2e/place-picker-smoke.spec.ts) | Use mocked Google suggestions and the real Atlas API to check focus, draft discard, accessibility, and an ordered save at 320px and 1440px. |
 
 ## Verification
 
