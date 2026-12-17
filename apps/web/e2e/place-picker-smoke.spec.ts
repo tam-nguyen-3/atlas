@@ -144,13 +144,25 @@ for (const width of [320, 1440]) {
       await page.goto(url);
       const cards = page.getByRole("region", { name: "Tagged places" });
       const library = cards.getByRole("link", { name: /Main Library/ });
+      const previous = cards.getByRole("button", { name: "Previous place" });
+      const next = cards.getByRole("button", { name: "Next place" });
+      const ferry = cards.getByRole("link", { name: /Ferry Building/ });
       await expect(library).toContainText("Civic Center");
       await expect(library).toHaveAttribute(
         "href",
         /query=Main\+Library&query_place_id=library/,
       );
       await expect(cards.getByText("1 Market St")).toHaveCount(1);
-      await expect(cards.getByRole("button")).toHaveCount(0);
+      await expect(previous).toBeHidden();
+      if (width === 320) {
+        await expect(next).toBeEnabled();
+        await expect(next).toHaveCSS("width", "44px");
+        await expect(next).toHaveCSS("height", "44px");
+        await expect(next).toHaveCSS("border-radius", "50%");
+        await expect(next).toBeInViewport({ ratio: 1 });
+      } else {
+        await expect(next).toBeHidden();
+      }
       await expect(library.getByText("Main Library")).toHaveCSS(
         "font-size",
         "14px",
@@ -159,13 +171,57 @@ for (const width of [320, 1440]) {
         "font-size",
         "13px",
       );
-      await expect(cards.getByRole("link").last()).toBeInViewport({
+      await expect(ferry).toBeInViewport({
         ratio: width === 320 ? 0.01 : 0.98,
       });
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       await page.screenshot({
         path: info.outputPath("cards-" + width + ".png"),
       });
+      if (width === 320) {
+        // The overlay leaves the Maps icon reachable at the narrowest width.
+        await library.locator("svg").last().click({ trial: true });
+        await next.focus();
+        await page.keyboard.press("Enter");
+        await expect(ferry).toBeInViewport({ ratio: 0.98 });
+        await expect(next).toBeFocused();
+        await expect(next).toBeDisabled();
+        await expect(previous).toBeInViewport({ ratio: 1 });
+        await previous.click();
+        await expect(library).toBeInViewport({ ratio: 0.98 });
+        await expect(previous).toBeDisabled();
+        await next.focus();
+        await expect(previous).toBeHidden();
+        await next.press("Tab");
+        await expect(library).toBeFocused();
+
+        await page.setViewportSize({ width: 390, height: 850 });
+        const track = cards.locator('[data-slot="carousel-content"]');
+        const bounds = (await track.boundingBox())!;
+        const swipe = await page.context().newCDPSession(page);
+        const y = Math.round(bounds.y + bounds.height / 2);
+        const x = Math.round(bounds.x + bounds.width * 0.75);
+        await swipe.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ x, y }],
+        });
+        for (let distance = 30; distance <= 180; distance += 30)
+          await swipe.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: x - distance, y }],
+          });
+        await swipe.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await swipe.detach();
+        await expect(previous).toBeEnabled();
+        await expect(next).toBeHidden();
+        await expect(ferry).toBeInViewport({ ratio: 0.98 });
+        await previous.click();
+        await expect(library).toBeInViewport({ ratio: 0.98 });
+        await page.setViewportSize({ width, height: 850 });
+      }
       const calls = () =>
         page.evaluate(() => Reflect.get(window, "placeCalls") as string[]);
       for (const count of [0, 1, 3, 10]) {
@@ -201,6 +257,8 @@ for (const width of [320, 1440]) {
         }
         await expect(library).toBeVisible();
         if (count === 1) {
+          await expect(previous).toHaveCount(0);
+          await expect(next).toHaveCount(0);
           await expect(library).toBeInViewport({ ratio: 0.98 });
           continue;
         }
@@ -211,7 +269,16 @@ for (const width of [320, 1440]) {
         );
         await expect(cards.getByLabel("Loading place")).toHaveCount(0);
         await library.focus();
-        for (let i = 0; i < count - (width === 320 ? 1 : 2); i++)
+        if (width === 320) {
+          await page.keyboard.press("ArrowRight");
+          await expect(previous).toBeEnabled();
+          await expect(next).toBeEnabled();
+        } else {
+          await expect(previous).toBeHidden();
+          await expect(next).toBeHidden();
+        }
+        const remaining = count - 2;
+        for (let i = 0; i < remaining; i++)
           await page.keyboard.press("ArrowRight");
         await expect(cards.getByRole("group").last()).toBeInViewport({
           ratio: 0.98,

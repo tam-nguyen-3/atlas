@@ -5,9 +5,15 @@ import {
   useApiLoadingStatus,
   useMapsLibrary,
 } from "@vis.gl/react-google-maps";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Carousel, CarouselContent, CarouselItem } from "./ui/carousel";
+import { Button } from "./ui/button";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  useCarousel,
+} from "./ui/carousel";
 import { Item } from "./ui/item";
 import { Skeleton } from "./ui/skeleton";
 
@@ -127,6 +133,32 @@ function PlaceSlide({
   return <PlaceCard id={id} place={failed ? null : details} />;
 }
 
+function PlaceCarouselArrow({ direction }: { direction: "previous" | "next" }) {
+  const { canScrollPrev, canScrollNext, scrollPrev, scrollNext } =
+    useCarousel();
+  const previous = direction === "previous";
+  const available = previous ? canScrollPrev : canScrollNext;
+  const Icon = previous ? ChevronLeft : ChevronRight;
+  const scroll = previous ? scrollPrev : scrollNext;
+
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      className="place-carousel-arrow"
+      data-direction={direction}
+      aria-label={previous ? "Previous place" : "Next place"}
+      aria-disabled={!available}
+      tabIndex={available ? undefined : -1}
+      onClick={() => {
+        if (available) scroll();
+      }}
+    >
+      <Icon data-icon="inline-start" aria-hidden="true" />
+    </Button>
+  );
+}
+
 function PlaceCarousel({
   places,
   library = null,
@@ -142,19 +174,31 @@ function PlaceCarousel({
       className="tagged-places"
       opts={{ align: "start" }}
     >
-      <CarouselContent>
-        {places.map(({ googlePlaceId }, index) => (
-          <CarouselItem
-            key={googlePlaceId}
-            aria-label={`${index + 1} of ${places.length}`}
-            className={
-              places.length > 1 ? "basis-[88%] md:basis-1/2" : undefined
-            }
-          >
-            <PlaceSlide id={googlePlaceId} library={library} failed={failed} />
-          </CarouselItem>
-        ))}
-      </CarouselContent>
+      <div className="relative">
+        {places.length > 1 && (
+          <>
+            <PlaceCarouselArrow direction="previous" />
+            <PlaceCarouselArrow direction="next" />
+          </>
+        )}
+        <CarouselContent>
+          {places.map(({ googlePlaceId }, index) => (
+            <CarouselItem
+              key={googlePlaceId}
+              aria-label={`${index + 1} of ${places.length}`}
+              className={
+                places.length > 1 ? "basis-[88%] md:basis-1/2" : undefined
+              }
+            >
+              <PlaceSlide
+                id={googlePlaceId}
+                library={library}
+                failed={failed}
+              />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+      </div>
       {!failed && (
         <div className="place-attribution" translate="no">
           Google Maps

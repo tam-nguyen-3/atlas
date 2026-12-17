@@ -1281,6 +1281,43 @@ nav {
   min-width: 0;
   padding-top: 9px;
 }
+.tagged-places .place-carousel-arrow {
+  display: none;
+}
+@media (max-width: 767px) {
+  .tagged-places .place-carousel-arrow {
+    display: inline-flex;
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px var(--border);
+  }
+  .place-carousel-arrow[data-direction="previous"] {
+    inset-inline-start: -12px;
+  }
+  .place-carousel-arrow[data-direction="next"] {
+    inset-inline-end: -2px;
+  }
+  .place-carousel-arrow svg {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+  .place-carousel-arrow:focus-visible {
+    outline-offset: 1px;
+  }
+  /* Keep the button focused when its direction hits the end of the track. */
+  .place-carousel-arrow[aria-disabled="true"]:not(:focus) {
+    visibility: hidden;
+  }
+  .place-carousel-arrow[aria-disabled="true"] {
+    opacity: 0.65;
+  }
+}
 .place-card {
   flex-wrap: nowrap;
   overflow-wrap: anywhere;
