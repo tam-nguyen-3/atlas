@@ -1,6 +1,7 @@
 docs/
 AGENTS.md
 CLAUDE.md
+.agents/skills/
 dist/
 coverage/
 playwright-report/
