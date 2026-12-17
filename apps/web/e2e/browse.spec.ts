@@ -531,10 +531,8 @@ test("vote failures, duplicate prevention, shared counts, and top-sort refresh",
   ).toHaveText("0");
 });
 
-test("feed and detail loading, retry, empty, missing, and session expiry", async ({
-  page,
-}) => {
-  const insight = await create(page, { title: "Retry advice" });
+test("feed retry, empty results, and session expiry", async ({ page }) => {
+  await create(page, { title: "Retry advice" });
   await page.route("**/api/insights?*", (route) =>
     route.fulfill({ status: 503, json: {} }),
   );
@@ -543,28 +541,6 @@ test("feed and detail loading, retry, empty, missing, and session expiry", async
   await page.unroute("**/api/insights?*");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(row(page, "Retry advice")).toBeVisible();
-  await page.route(`**/api/insights/${insight.id}`, (route) =>
-    route.fulfill({ status: 503, json: {} }),
-  );
-  await row(page, "Retry advice")
-    .getByRole("link", { name: /^Read insight/ })
-    .click();
-  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
-    "unavailable",
-  );
-  await page.unroute(`**/api/insights/${insight.id}`);
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: "Try again" })
-    .click();
-  await expect(
-    page.getByRole("dialog").getByRole("heading", { name: "Retry advice" }),
-  ).toBeVisible();
-  await page.goto(`/browse?city=tokyo&insight=${randomUUID()}`);
-  await expect(
-    page.getByRole("heading", { name: "Insight not found" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Back to Browse" }).click();
   await page
     .getByRole("textbox", { name: "Search insights" })
     .fill("nomatchesanywhere");
@@ -612,19 +588,94 @@ test("superseded real search responses cannot replace newer results", async ({
   await expect(search).toHaveValue("tea");
 });
 
-for (const width of [375, 1440]) {
-  test(`feed and dialog accessibility, long content, and focus at ${width}px`, async ({
+for (const width of [320, 1440]) {
+  for (const entry of [
+    { list: "Browse", path: "/browse?city=tokyo", heading: "Browse insights" },
+    { list: "My insights", path: "/profile?page=1", heading: "My profile" },
+  ]) {
+    test(`compact ${entry.list} detail fallback states at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      const insight = await create(page, { title: "Retry advice" });
+      const detailUrl = `**/api/insights/${insight.id}`;
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route(detailUrl, async (route) => {
+        await pending;
+        await route.fulfill({ status: 503, json: {} });
+      });
+
+      await page.goto(entry.path);
+      const read = row(page, "Retry advice").getByRole("link", {
+        name: /^Read insight/,
+      });
+      const dialog = page.getByRole("dialog");
+      try {
+        await read.click();
+        const status = dialog.getByRole("region", { name: "Request status" });
+        await expect(status.getByRole("status")).toHaveText("Loading insight…");
+        await expect(status).toHaveCSS("min-height", "0px");
+        await expect(
+          dialog.getByRole("button", { name: "Close insight" }),
+        ).toBeFocused();
+      } finally {
+        release();
+      }
+      await expect(dialog.getByRole("alert")).toContainText("unavailable");
+      await page.unroute(detailUrl);
+      await dialog.getByRole("button", { name: "Try again" }).click();
+      await expect(
+        dialog.getByRole("heading", { name: "Retry advice" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(read).toBeFocused();
+
+      await page.goto(`${entry.path}&insight=${randomUUID()}`);
+      await expect(
+        dialog.getByRole("heading", { name: "Insight not found" }),
+      ).toBeVisible();
+      const back = dialog.getByRole("button", {
+        name: `Back to ${entry.list}`,
+      });
+      await expect(back).toBeInViewport();
+      await back.click();
+      await expect(dialog).toHaveCount(0);
+      await expect(
+        page.getByRole("heading", { name: entry.heading }),
+      ).toBeFocused();
+    });
+  }
+
+  test(`compact Browse details, long content, and focus at ${width}px`, async ({
     page,
   }, info) => {
+    const mobile = width === 320;
+    const title =
+      "Tokyo advice for Minervans writing their first rotation guide with friends";
+    const body = `Long advice with a preserved paragraph break.\n\n${"東京 café longcontent ".repeat(120)}${"x".repeat(250)}`;
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await create(page, {
-      title: null,
-      body: `Long advice without a title.\n\n${"東京 café longcontent ".repeat(130)}`,
-      citySlugs: [],
+    const insight = await create(page, {
+      title,
+      body,
+      categorySlugs: [
+        "transportation",
+        "health-fitness",
+        "study-work",
+        "activities",
+        "living",
+        "shopping",
+        "food",
+        "travel",
+      ],
+      citySlugs: ["tokyo", "san-francisco", "buenos-aires"],
+      sourceUrl: "https://example.com/advice",
       places: [{ googlePlaceId: "browser-accessibility-reference" }],
     });
-    await page.goto("/browse?city=general");
+    await page.goto("/browse?city=tokyo");
     await expect(page.getByRole("article")).toHaveCount(1);
     expect(
       (
@@ -642,14 +693,81 @@ for (const width of [375, 1440]) {
       .getByRole("link", { name: /^Read insight/ });
     await link.focus();
     await page.keyboard.press("Enter");
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText(/Long advice without a title/)).toBeVisible();
-    await page.keyboard.press("Shift+Tab");
+    const dialog = page.getByRole("dialog", { name: title });
+    const heading = dialog.getByRole("heading", { name: title });
+    const advice = dialog.locator(".insight-prose");
+    const source = dialog.getByRole("link", { name: /View source/ });
+    const vote = dialog.getByRole("button", { name: /Upvote insight/ });
+    const places = dialog.getByText("1 place", { exact: true });
+    const notice = dialog.getByText("Place details are coming soon.");
+    const metadata = dialog.locator(".insight-meta");
+    const close = dialog.getByRole("button", { name: "Close insight" });
+    const actions = dialog.getByRole("button", { name: "Insight actions" });
+
+    await expect(heading).toHaveCSS("font-size", "20px");
+    await expect(advice).toBeInViewport();
+    await expect(advice).toHaveJSProperty("textContent", body);
+    await expect(advice).toHaveCSS("white-space", "pre-wrap");
+    await expect(advice).toHaveCSS("font-size", "16px");
+    await expect(dialog).toHaveCSS("padding-top", mobile ? "12px" : "18px");
+    await expect(dialog).toHaveCSS("padding-left", mobile ? "16px" : "20px");
+    await expect(source).toHaveAttribute("href", "https://example.com/advice");
+    await expect(source).toHaveAttribute("target", "_blank");
+    await expect(metadata.locator(".badge")).toHaveCount(8);
+    await expect(metadata).toContainText(
+      insight.cities.map(({ name }) => name).join(" · "),
+    );
+
+    const bounds = await dialog.boundingBox();
+    expect(bounds!.width).toBe(mobile ? width : 600);
+    if (mobile) {
+      expect(bounds!.height).toBe(800);
+      for (const control of [actions, close, source, vote])
+        expect((await control.boundingBox())!.height).toBeGreaterThanOrEqual(
+          44,
+        );
+      const badges = metadata.locator(".badge");
+      expect((await badges.last().boundingBox())!.y).toBeGreaterThan(
+        (await badges.first().boundingBox())!.y,
+      );
+    }
     expect(
-      await dialog.evaluate((element) =>
-        element.contains(document.activeElement),
+      await dialog.evaluate(
+        (element) => element.scrollWidth === element.clientWidth,
       ),
     ).toBe(true);
+    const headingBounds = (await heading.boundingBox())!;
+    expect(headingBounds.x + headingBounds.width).toBeLessThanOrEqual(
+      (await actions.boundingBox())!.x,
+    );
+    const adviceBounds = (await advice.boundingBox())!;
+    expect(adviceBounds.y).toBeGreaterThan(
+      headingBounds.y + headingBounds.height,
+    );
+    expect((await source.boundingBox())!.y).toBeGreaterThan(
+      adviceBounds.y + adviceBounds.height,
+    );
+    expect((await places.boundingBox())!.x).toBeGreaterThan(
+      (await vote.boundingBox())!.x,
+    );
+    expect((await notice.boundingBox())!.y).toBeGreaterThan(
+      (await places.boundingBox())!.y,
+    );
+    expect((await metadata.boundingBox())!.y).toBeGreaterThan(
+      (await notice.boundingBox())!.y,
+    );
+    await page.screenshot({ path: info.outputPath(`detail-${width}.png`) });
+    await close.focus();
+    await page.keyboard.press("Tab");
+    await expect(source).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(vote).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(actions).toBeFocused();
+    await metadata.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: info.outputPath(`detail-footer-${width}.png`),
+    });
     expect(
       (
         await new AxeBuilder({ page })
@@ -662,9 +780,6 @@ for (const width of [375, 1440]) {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     ).toBe(true);
-    const bounds = await dialog.boundingBox();
-    if (width === 375) expect(bounds!.height).toBe(800);
-    await page.screenshot({ path: info.outputPath(`detail-${width}.png`) });
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     await expect(link).toBeFocused();

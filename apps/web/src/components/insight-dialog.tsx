@@ -47,7 +47,7 @@ export function InsightDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="sheet-overlay" />
         <Dialog.Content
-          className="insight-dialog"
+          className="insight-dialog insight-detail"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             restoreFocus();
@@ -81,25 +81,29 @@ export function InsightDialog({
             <RequestState pendingLabel="Loading insight…" />
           ) : (
             <div className="detail-body">
-              <InsightMetadata insight={detail.data} />
               <p className="insight-prose">{detail.data.body}</p>
-              {detail.data.sourceUrl && (
-                <a
-                  className="text-link source-link"
-                  href={detail.data.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  View source <ArrowUpRight size={16} aria-hidden="true" />
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              )}
-              <InsightActions insight={detail.data} />
+              <InsightActions
+                insight={detail.data}
+                leadingAction={
+                  detail.data.sourceUrl && (
+                    <a
+                      className="text-link source-link"
+                      href={detail.data.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View source <ArrowUpRight size={16} aria-hidden="true" />
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  )
+                }
+              />
               {detail.data.places.length > 0 && (
                 <p className="places-upcoming muted">
                   Place details are coming soon.
                 </p>
               )}
+              <InsightMetadata insight={detail.data} />
             </div>
           )}
         </Dialog.Content>

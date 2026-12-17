@@ -32,9 +32,11 @@ export function InsightMetadata({ insight }: { insight: Insight }) {
 
 export function InsightActions({
   insight,
+  leadingAction,
   children,
 }: {
   insight: Insight;
+  leadingAction?: ReactNode;
   children?: ReactNode;
 }) {
   const mutation = useVote(insight.id);
@@ -44,6 +46,7 @@ export function InsightActions({
   return (
     <>
       <div className="insight-actions">
+        {leadingAction}
         <Button
           variant="ghost"
           busy={mutation.pending}
