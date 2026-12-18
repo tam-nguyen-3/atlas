@@ -97,9 +97,16 @@ export function PlaceCard({
           <span className="place-pin">
             <MapPin aria-hidden size={19} />
           </span>
-          <span className="min-w-0 flex-1">
+          <span className="place-card-copy min-w-0 flex-1">
             <strong className="line-clamp-2">{place.displayName}</strong>
-            {subtitle && <span className="muted line-clamp-2">{subtitle}</span>}
+            {subtitle && (
+              <>
+                <span className="place-card-divider" aria-hidden="true">
+                  ·
+                </span>
+                <span className="muted line-clamp-2">{subtitle}</span>
+              </>
+            )}
           </span>
           <ArrowUpRight className="shrink-0" aria-hidden size={18} />
           <span className="sr-only">Open in Google Maps (new tab)</span>
@@ -266,16 +273,15 @@ export function TaggedPlaces({
     <Carousel
       aria-label="Tagged places"
       className="tagged-places"
+      data-single-place={tags.length === 1}
       opts={{ align: "start" }}
       tabIndex={loadOnView && tags.length > 1 ? 0 : undefined}
     >
       <div className="place-carousel-track relative" ref={track}>
-        {tags.length > 1 && (
-          <div className="place-carousel-controls">
-            <PlaceCarouselArrow direction="previous" />
-            <PlaceCarouselArrow direction="next" />
-          </div>
-        )}
+        <div className="place-carousel-controls">
+          <PlaceCarouselArrow direction="previous" />
+          <PlaceCarouselArrow direction="next" />
+        </div>
         <CarouselContent>
           {tags.map(({ googlePlaceId }, index) => (
             <CarouselItem

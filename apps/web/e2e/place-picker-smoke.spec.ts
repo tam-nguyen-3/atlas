@@ -127,6 +127,59 @@ async function expectDesktopEdge(
     .toEqual({ gap: 3, centered: true });
 }
 
+async function expectMutedArrow(arrow: Locator) {
+  await expect(arrow).toBeVisible();
+  await expect(arrow).toBeDisabled();
+  await expect(arrow).toHaveAttribute("tabindex", "-1");
+  const mutedColor = await arrow.evaluate((button) => {
+    const sample = document.createElement("span").style;
+    sample.color = getComputedStyle(button).getPropertyValue("--muted").trim();
+    return sample.color;
+  });
+  await expect(arrow).toHaveCSS("color", mutedColor);
+  await expect(arrow).toHaveCSS("cursor", "default");
+}
+
+async function expectSinglePlaceControls(carousel: Locator, width: number) {
+  const previous = carousel.getByRole("button", { name: "Previous place" });
+  const next = carousel.getByRole("button", { name: "Next place" });
+  if (width === 320) {
+    await expect(previous).toBeHidden();
+    await expect(next).toBeHidden();
+  } else {
+    await expectMutedArrow(previous);
+    await expectMutedArrow(next);
+    const card = carousel.locator(".place-card");
+    await expectDesktopEdge(previous, card, "previous");
+    await expectDesktopEdge(next, card, "next");
+  }
+}
+
+async function expectCompactPlace(link: Locator) {
+  await expect(link).toBeInViewport({ ratio: 0.98 });
+  await expect(link).toHaveCSS("height", "44px");
+  await expect(link.locator(".place-pin")).toHaveCSS("width", "28px");
+  const name = link.locator(".place-card-copy > strong");
+  const area = link.locator(".place-card-copy > .muted");
+  await expect(name).toHaveCSS("white-space", "nowrap");
+  await expect(area).toHaveCSS("white-space", "nowrap");
+  await expect(name).toHaveCSS("text-overflow", "ellipsis");
+  await expect(area).toHaveCSS("text-overflow", "ellipsis");
+  await expect(link.locator(".place-card-divider")).toBeVisible();
+  await expect
+    .poll(async () => {
+      const title = await name.boundingBox();
+      const district = await area.boundingBox();
+      if (!title || !district) return false;
+      return (
+        district.x >= title.x + title.width &&
+        Math.abs(district.y + district.height - (title.y + title.height)) <= 3
+      );
+    })
+    .toBe(true);
+  await link.locator("svg").last().click({ trial: true });
+}
+
 for (const width of [320, 1440]) {
   test(`mocked Google Places compose and save at ${width}px`, async ({
     page,
@@ -210,8 +263,8 @@ for (const width of [320, 1440]) {
       });
       await feedCards.scrollIntoViewIfNeeded();
       await expect(feedLibrary).toBeInViewport({ ratio: 0.98 });
-      await expect(feedPrevious).toBeHidden();
       if (width === 320) {
+        await expect(feedPrevious).toBeHidden();
         await expect(feedNext).toBeInViewport({ ratio: 1 });
         await feedNext.click();
         await expect(feedFerry).toBeInViewport({ ratio: 0.98 });
@@ -219,19 +272,19 @@ for (const width of [320, 1440]) {
         await expect(feedLibrary).toBeInViewport({ ratio: 0.98 });
       } else {
         await expect(feedFerry).toBeInViewport({ ratio: 0.98 });
-        await expect(feedNext).toBeHidden();
-        await expect(feedCards.locator(".place-carousel-track")).toHaveCSS(
-          "padding-left",
-          "0px",
-        );
+        await expectMutedArrow(feedPrevious);
+        await expectMutedArrow(feedNext);
+        await expectDesktopEdge(feedPrevious, feedLibrary, "previous");
+        await expectDesktopEdge(feedNext, feedFerry, "next");
         await page.setViewportSize({ width: 767, height: 850 });
+        await expect(feedPrevious).toBeHidden();
         await expect(feedNext).toBeEnabled();
         await page.setViewportSize({ width: 768, height: 850 });
-        await expect(feedNext).toBeHidden();
-        await expect(feedPrevious).toBeHidden();
+        await expectMutedArrow(feedNext);
+        await expectMutedArrow(feedPrevious);
         await expect(feedCards.locator(".place-carousel-track")).toHaveCSS(
           "padding-right",
-          "0px",
+          "33px",
         );
         await page.setViewportSize({ width, height: 850 });
       }
@@ -251,19 +304,18 @@ for (const width of [320, 1440]) {
         /query=Main\+Library&query_place_id=library/,
       );
       await expect(cards.getByText("1 Market St")).toHaveCount(1);
-      await expect(previous).toBeHidden();
       if (width === 320) {
+        await expect(previous).toBeHidden();
         await expect(next).toBeEnabled();
         await expect(next).toHaveCSS("width", "44px");
         await expect(next).toHaveCSS("height", "44px");
         await expect(next).toHaveCSS("border-radius", "50%");
         await expect(next).toBeInViewport({ ratio: 1 });
       } else {
-        await expect(next).toBeHidden();
-        await expect(cards.locator(".place-carousel-track")).toHaveCSS(
-          "padding-right",
-          "0px",
-        );
+        await expectMutedArrow(previous);
+        await expectMutedArrow(next);
+        await expectDesktopEdge(previous, library, "previous");
+        await expectDesktopEdge(next, ferry, "next");
       }
       await expect(library.getByText("Main Library")).toHaveCSS(
         "font-size",
@@ -308,19 +360,27 @@ for (const width of [320, 1440]) {
       }
       const calls = () =>
         page.evaluate(() => Reflect.get(window, "placeCalls") as string[]);
-      for (const count of [0, 1, 3, 10]) {
-        const ids = [
-          "library",
-          "slow",
-          "missing",
-          "4",
-          "5",
-          "6",
-          "7",
-          "8",
-          "9",
-          "10",
-        ].slice(0, count);
+      const tenPlaces = [
+        "library",
+        "slow",
+        "missing",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+      ];
+      for (const ids of [
+        [],
+        ["library"],
+        ["slow"],
+        ["missing"],
+        tenPlaces.slice(0, 3),
+        tenPlaces,
+      ]) {
+        const count = ids.length;
         await page.route("**/api/insights/" + insight.id, (route) =>
           route.fulfill({
             json: {
@@ -339,16 +399,44 @@ for (const width of [320, 1440]) {
           await expect(cards).toHaveCount(0);
           continue;
         }
-        await expect(library).toBeVisible();
         if (count === 1) {
-          await expect(previous).toHaveCount(0);
-          await expect(next).toHaveCount(0);
-          await expect(library).toBeInViewport({ ratio: 0.98 });
+          if (ids[0] === "slow") {
+            await expect(cards.getByLabel("Loading place")).toHaveCSS(
+              "height",
+              "44px",
+            );
+            await page.evaluate(() =>
+              window.dispatchEvent(new Event("resolve-place")),
+            );
+          }
+          if (ids[0] === "missing") {
+            await expect(cards.getByText("Place unavailable")).toHaveCSS(
+              "height",
+              "44px",
+            );
+          } else {
+            await expectCompactPlace(cards.getByRole("link"));
+          }
+          await expectSinglePlaceControls(cards, width);
+          if (ids[0] === "library") {
+            await page.screenshot({
+              path: info.outputPath(`single-place-dialog-${width}.png`),
+            });
+            if (width === 1440) {
+              await page.setViewportSize({ width: 320, height: 850 });
+              await expectSinglePlaceControls(cards, 320);
+              await expectCompactPlace(library);
+              await page.setViewportSize({ width, height: 850 });
+              await expectSinglePlaceControls(cards, width);
+            }
+          }
           continue;
         }
+        await expect(library).toBeVisible();
         await expect(cards.getByText("Place unavailable")).toHaveCount(1);
         await expect(cards.getByLabel("Loading place")).toHaveCount(1);
-        await expect(previous).toBeHidden();
+        if (width === 320) await expect(previous).toBeHidden();
+        else await expectMutedArrow(previous);
         await expect(next).toBeEnabled();
         await page.evaluate(() =>
           window.dispatchEvent(new Event("resolve-place")),
@@ -375,7 +463,7 @@ for (const width of [320, 1440]) {
           for (let i = 0; i < count - 2; i++) await next.click();
           await expect(lastCard).toBeInViewport({ ratio: 0.98 });
           await expect(next).toBeFocused();
-          await expect(next).toBeDisabled();
+          await expectMutedArrow(next);
           await expectDesktopEdge(
             previous,
             cards
@@ -389,6 +477,8 @@ for (const width of [320, 1440]) {
             ).toBeInViewport({ ratio: 0.98 });
           for (let i = 0; i < count - 2; i++) await previous.click();
           await expect(library).toBeInViewport({ ratio: 0.98 });
+          await expectMutedArrow(previous);
+          await expect(next).toBeEnabled();
         }
         expect(await calls()).toEqual(ids);
       }
@@ -463,12 +553,12 @@ for (const width of [320, 1440]) {
       await expect(library).toHaveAttribute("target", "_blank");
       await library.click({ trial: true });
       await expect(next).toBeEnabled();
-      await expect(previous).toBeHidden();
       if (width === 1440) {
+        await expectMutedArrow(previous);
         const ferry = first.getByRole("link", { name: /Ferry Building/ });
         await expectDesktopEdge(next, ferry, "next");
         await ferry.locator("svg").last().click({ trial: true });
-      }
+      } else await expect(previous).toBeHidden();
       await page.screenshot({
         path: info.outputPath(`feed-places-${width}.png`),
       });
@@ -489,11 +579,26 @@ for (const width of [320, 1440]) {
       await expect.poll(calls).toEqual(ids);
 
       await later.scrollIntoViewIfNeeded();
-      await expect(later.getByRole("link")).toBeInViewport();
+      const singleCard = later.getByRole("link");
+      await expectCompactPlace(singleCard);
+      await expectSinglePlaceControls(later, width);
+      await expect(singleCard).toHaveAccessibleName(
+        /A long place name that must wrap within the card later.*1 Market St/,
+      );
+      if (width === 320)
+        expect(
+          await singleCard
+            .locator(".place-card-copy > strong")
+            .evaluate((name) => name.scrollWidth > name.clientWidth),
+        ).toBe(true);
       await expect.poll(calls).toEqual([...ids, "later"]);
+      await page.screenshot({
+        path: info.outputPath(`single-place-feed-${width}.png`),
+      });
       await first.scrollIntoViewIfNeeded();
       await expect(first.getByText("Place unavailable")).toBeInViewport();
       if (width === 1440) {
+        await expectMutedArrow(next);
         await expectDesktopEdge(
           previous,
           first.getByRole("link", { name: /Ferry Building/ }),
@@ -501,13 +606,19 @@ for (const width of [320, 1440]) {
         );
         await previous.click();
         await expect(library).toBeInViewport({ ratio: 0.9 });
+        await expectMutedArrow(previous);
+        await expect(next).toBeEnabled();
       }
       expect(await calls()).toEqual([...ids, "later"]);
 
       // A detail opened from a direct URL fetches its own tags and leaves the feed paused.
       await page.goto(browseUrl + "&insight=" + lastId);
       const detail = page.getByRole("dialog", { name: lastTitle });
-      await expect(detail.getByRole("link", { name: /later/ })).toBeVisible();
+      const dialogCarousel = detail.getByRole("region", {
+        name: "Tagged places",
+      });
+      await expectCompactPlace(dialogCarousel.getByRole("link"));
+      await expectSinglePlaceControls(dialogCarousel, width);
       await expect.poll(calls).toEqual(["later"]);
       await detail.getByRole("button", { name: "Close insight" }).click();
       await first.scrollIntoViewIfNeeded();
@@ -524,12 +635,24 @@ for (const width of [320, 1440]) {
       ).toBeInViewport();
       await expect.poll(calls).toEqual(initiallyVisible);
       await expect(cards(spacerTitle)).toHaveCount(0);
+      if (width === 1440)
+        await expectMutedArrow(
+          profileCarousel.getByRole("button", { name: "Previous place" }),
+        );
       await profileCarousel.getByRole("button", { name: "Next place" }).click();
       await expect(
         profileCarousel.getByRole("group", {
           name: width === 320 ? "2 of 3" : "3 of 3",
         }),
       ).toBeInViewport({ ratio: 0.9 });
+      if (width === 1440)
+        await expectMutedArrow(
+          profileCarousel.getByRole("button", { name: "Next place" }),
+        );
+      const profileSingle = cards(lastTitle);
+      await profileSingle.scrollIntoViewIfNeeded();
+      await expectCompactPlace(profileSingle.getByRole("link"));
+      await expectSinglePlaceControls(profileSingle, width);
     } finally {
       for (const id of created) {
         await page.request.delete(`/api/insights/${id}`, { headers });
