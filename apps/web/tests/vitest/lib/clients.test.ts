@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { QueryObserver } from "@tanstack/react-query";
-import { createApiClient } from "./api";
-import { createAuthAdapter } from "./auth";
-import { ClientError, authError } from "./errors";
-import { RequestScope } from "./request-scope";
-import { createSession, ME_KEY } from "./session";
+import { createApiClient } from "@/lib/api";
+import { createAuthAdapter } from "@/lib/auth";
+import { ClientError, authError } from "@/lib/errors";
+import { RequestScope } from "@/lib/request-scope";
+import { createSession, ME_KEY } from "@/lib/session";
 
 const profile = {
   id: "21ce2102-80a6-48db-8d30-93f810fb4321",

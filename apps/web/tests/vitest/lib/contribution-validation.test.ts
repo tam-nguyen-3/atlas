@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import {
   insightFormSchema,
   profileFormSchema,
-} from "./contribution-validation";
+} from "@/lib/contribution-validation";
 const values = {
   title: "",
   body: " Advice\n\nSecond line ",

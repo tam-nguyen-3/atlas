@@ -13,7 +13,8 @@ Follow the [root guide](../../AGENTS.md). Paths below are relative to `apps/web`
 | Browse UI, URL filters, queries, and voting | `src/browse.tsx`, `src/lib/browse-state.ts`, and `src/lib/insights.ts` |
 | Shared controls, insight views, and visual tokens | `src/components/` and `src/styles.css` |
 | Fixture-only preview | `src/preview/` |
-| Browser tests and configuration | `e2e/` and `playwright.config.ts` |
+| Unit and component tests | `tests/vitest/` |
+| Browser tests and configuration | `tests/e2e/` and `playwright.config.ts` |
 
 ## Implementation
 
@@ -28,7 +29,7 @@ Follow the [root guide](../../AGENTS.md). Paths below are relative to `apps/web`
 Run commands from the repository root:
 
 - `pnpm dev:api` and `pnpm dev:web` start local development in separate terminals.
-- `pnpm test --project web` runs colocated unit and component tests.
+- `pnpm test --project web` runs unit and component tests in `tests/vitest/`.
 - Install Chromium once with `pnpm --filter @atlas/web exec playwright install chromium`.
 - With Postgres running (`pnpm db:up`), run `pnpm test` followed by `pnpm test:web:browser`. The browser runner builds and checks both development and production-preview modes with isolated test servers.
 - Use `pnpm lint`, `pnpm typecheck`, and `pnpm build` for implementation changes. Check changed UI behavior at desktop and mobile sizes, including keyboard/focus and loading/error states.

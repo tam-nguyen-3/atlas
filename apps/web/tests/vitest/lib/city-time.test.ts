@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
-import { formatCityTime, greetingFor } from "./city-time";
+import { formatCityTime, greetingFor } from "@/lib/city-time";
 import {
   onboardingRedirect,
   welcomeDestination,
-} from "./onboarding-validation";
+} from "@/lib/onboarding-validation";
 
 test.each([
   [false, "/browse", "/welcome"],

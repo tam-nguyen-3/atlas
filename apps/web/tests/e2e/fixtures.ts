@@ -19,7 +19,7 @@ export async function database(command: "reset-limits" | "revoke-sessions") {
       command,
     ],
     {
-      cwd: fileURLToPath(new URL("../../../", import.meta.url)),
+      cwd: fileURLToPath(new URL("../../../../", import.meta.url)),
     },
   );
 }

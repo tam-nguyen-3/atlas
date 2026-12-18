@@ -106,7 +106,7 @@ position while a photo loads or fails.
 | --- | --- |
 | [`browse.tsx`](../../apps/web/src/browse.tsx) | The decorative layer follows the resolved Browse city. Check city changes, direct links, and Back and Forward. |
 | [`styles.css`](../../apps/web/src/styles.css) | The photo scrolls and begins fading after the fold. Check landmark placement, heading contrast, and keyboard focus at desktop and mobile widths. |
-| [`browse.spec.ts`](../../apps/web/e2e/browse.spec.ts) | Covers the fade start and scrolling, solid surfaces, visible first insight, crop selection, filters, slow or failed images, and forced colors. |
+| [`browse.spec.ts`](../../apps/web/tests/e2e/browse.spec.ts) | Covers the fade start and scrolling, solid surfaces, visible first insight, crop selection, filters, slow or failed images, and forced colors. |
 
 ### Photo sources
 
@@ -146,7 +146,7 @@ confirmation opens above the editor and returns focus to the insight menu.
 | --- | --- |
 | [`insight-dialog.tsx`](../../apps/web/src/components/insight-dialog.tsx) and [`insight.tsx`](../../apps/web/src/components/insight.tsx) | The title and header actions come first, followed by full advice, optional source, voting and place information, and a compact metadata footer. |
 | [`styles.css`](../../apps/web/src/styles.css) | Details share the Quick compose 20 px heading and 18 × 20 px desktop padding. The dialog is up to 600 px wide with 16 px advice, compact fallback states, and full-screen mobile layout with safe-area padding and 44 px touch targets. |
-| [`browse.spec.ts`](../../apps/web/e2e/browse.spec.ts) and [`contribution.spec.ts`](../../apps/web/e2e/contribution.spec.ts) | Checks cover long content and metadata, optional information, loading, retry, missing insights, keyboard focus, history, and nested Edit and Discard. |
+| [`browse.spec.ts`](../../apps/web/tests/e2e/browse.spec.ts) and [`contribution.spec.ts`](../../apps/web/tests/e2e/contribution.spec.ts) | Checks cover long content and metadata, optional information, loading, retry, missing insights, keyboard focus, history, and nested Edit and Discard. |
 
 The browser suite captures the top and footer of Browse details, details in My
 insights, and the nested Discard confirmation. Captures regenerate under

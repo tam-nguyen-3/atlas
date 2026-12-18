@@ -7,7 +7,7 @@ import {
   screen,
   act,
 } from "@testing-library/react";
-import { BrowseSearch } from "./browse-search";
+import { BrowseSearch } from "@/components/browse-search";
 afterEach(() => {
   cleanup();
   vi.useRealTimers();

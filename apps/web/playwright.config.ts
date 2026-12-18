@@ -11,7 +11,7 @@ if (
   );
 const production = process.env.ATLAS_BROWSER_MODE === "production";
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./tests/e2e",
   fullyParallel: false,
   workers: 1,
   outputDir: `test-results/${production ? "production" : "development"}`,
