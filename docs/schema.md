@@ -21,7 +21,7 @@ Every `id` is a `uuid` with a `gen_random_uuid()` default, and timestamps are `t
 - places: id, google_place_id, created_by (ref to users(id)), created_at
   - UNIQUE (google_place_id)
   - No city link, so any insight can tag any place.
-  - `google_place_id` is the only Google-provided field stored. Browser lookups for names and addresses are planned for [Phase 7](plan.md#phase-7-google-places). See the [Places notes](architecture.md#places-notes) for data handling.
+  - `google_place_id` is the only Google-provided field stored. The browser resolves names and addresses for visible feed cards and open insight details. See the [Places notes](architecture.md#places-notes) for data handling.
 - insights: id, author_id (users(id)), title (optional), body (required), source_url (optional), upvote_count, created_at, updated_at, search_vector
   - `search_vector` is a generated `tsvector` with a GIN index, weighting title (A) above body (B). It uses the `public.atlas_search` text search configuration; see [architecture.md](architecture.md).
   - The service sets `updated_at` on edits. Don't use Drizzle's `$onUpdate`, because it would also fire when a vote changes `upvote_count`.

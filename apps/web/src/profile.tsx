@@ -293,6 +293,7 @@ export function Profile() {
             </p>
             <InsightRows
               items={feed.data.items}
+              pausePlaces={Boolean(state.insight)}
               open={(element) => {
                 opener.current = element;
               }}

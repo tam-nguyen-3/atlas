@@ -363,7 +363,10 @@ test("saves ten ordered places and rejects eleven on create or edit", async () =
   const row = await create({ places: tags });
   expect(row.places).toEqual(tags);
   expect((await get(row.id)).places).toEqual(tags);
-  expect((await feed("city=tokyo")).items[0]?.placeCount).toBe(10);
+  expect((await feed("city=tokyo")).items[0]).toMatchObject({
+    placeCount: 10,
+    places: tags,
+  });
 
   const overflow = [...tags, { googlePlaceId: "extra" }];
   status(
@@ -622,6 +625,7 @@ test("pagination preserves distinct totals, supports empty pages, and exposes on
   expect(item.bodyPreview).toBe("😀".repeat(279) + "界");
   expect(item).toMatchObject({
     placeCount: 2,
+    places: [{ googlePlaceId: "p1" }, { googlePlaceId: "p2" }],
     upvoteCount: 1,
     viewerHasUpvoted: true,
   });
@@ -636,6 +640,7 @@ test("pagination preserves distinct totals, supports empty pages, and exposes on
     "createdAt",
     "id",
     "placeCount",
+    "places",
     "title",
     "updatedAt",
     "upvoteCount",

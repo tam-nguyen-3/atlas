@@ -699,7 +699,7 @@ for (const width of [320, 1440]) {
     const source = dialog.getByRole("link", { name: /View source/ });
     const vote = dialog.getByRole("button", { name: /Upvote insight/ });
     const places = dialog.getByText("1 place", { exact: true });
-    const notice = dialog.getByText("Place details are coming soon.");
+    const cards = dialog.getByRole("region", { name: "Tagged places" });
     const metadata = dialog.locator(".insight-meta");
     const close = dialog.getByRole("button", { name: "Close insight" });
     const actions = dialog.getByRole("button", { name: "Insight actions" });
@@ -750,11 +750,11 @@ for (const width of [320, 1440]) {
     expect((await places.boundingBox())!.x).toBeGreaterThan(
       (await vote.boundingBox())!.x,
     );
-    expect((await notice.boundingBox())!.y).toBeGreaterThan(
+    expect((await cards.boundingBox())!.y).toBeGreaterThan(
       (await places.boundingBox())!.y,
     );
     expect((await metadata.boundingBox())!.y).toBeGreaterThan(
-      (await notice.boundingBox())!.y,
+      (await cards.boundingBox())!.y,
     );
     await page.screenshot({ path: info.outputPath(`detail-${width}.png`) });
     await close.focus();

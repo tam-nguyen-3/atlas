@@ -104,6 +104,7 @@ const insightFields = {
   categories: categoriesSchema.min(1),
   cities: citiesSchema,
   author: authorSchema,
+  places: z.array(placeSchema),
   ...voteSchema.shape,
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
@@ -112,7 +113,6 @@ export const insightDetailSchema = z.object({
   ...insightFields,
   body: z.string(),
   sourceUrl,
-  places: z.array(placeSchema),
   isAuthor: z.boolean(),
 });
 export const insightFeedItemSchema = z.object({

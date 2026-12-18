@@ -1277,8 +1277,168 @@ nav {
 .detail-body .vote-feedback {
   margin-top: 0;
 }
-.detail-body .places-upcoming {
+.tagged-places {
+  --place-carousel-arrow-size: 44px;
+  min-width: 0;
+  padding-top: 9px;
+}
+.tagged-places .place-carousel-arrow {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  inline-size: var(--place-carousel-arrow-size);
+  block-size: var(--place-carousel-arrow-size);
+  min-block-size: var(--place-carousel-arrow-size);
+  padding: 0;
+  border-radius: 50%;
+}
+.place-carousel-arrow[data-direction="previous"] {
+  inset-inline-start: 0;
+}
+.place-carousel-arrow[data-direction="next"] {
+  inset-inline-end: 0;
+}
+.place-carousel-arrow svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.place-carousel-arrow:focus-visible {
+  outline-offset: 1px;
+}
+.tagged-places .place-carousel-arrow[aria-disabled="true"] {
+  color: var(--muted);
+  border-color: var(--border);
+  background: var(--background);
+  cursor: default;
+  transform: none;
+}
+@media (width >= 48rem) {
+  .place-carousel-track {
+    padding-inline: calc(var(--place-carousel-arrow-size) + 3px);
+  }
+}
+@media (width >= 48rem) and (pointer: fine) {
+  .tagged-places {
+    --place-carousel-arrow-size: 30px;
+  }
+  .place-carousel-arrow svg {
+    inline-size: 17px;
+    block-size: 17px;
+  }
+}
+@media (width < 48rem) {
+  .tagged-places[data-single-place="true"] .place-carousel-controls,
+  .place-carousel-controls:not(:has(> [aria-disabled="false"], > :focus)) {
+    display: none;
+  }
+  /* Keep a focused button visible when its direction reaches an endpoint. */
+  .place-carousel-arrow[aria-disabled="true"]:not(:focus) {
+    visibility: hidden;
+  }
+  .tagged-places .place-carousel-arrow {
+    box-shadow: 0 2px 6px var(--border);
+  }
+  .place-carousel-arrow[data-direction="previous"] {
+    inset-inline-start: -12px;
+  }
+  .place-carousel-arrow[data-direction="next"] {
+    inset-inline-end: -2px;
+  }
+}
+.place-card {
+  flex-wrap: nowrap;
+  overflow-wrap: anywhere;
   font-size: 14px;
+  line-height: 1.3;
+  border-radius: var(--radius);
+}
+a.place-card {
+  color: var(--foreground);
+  text-decoration: none;
+}
+a.place-card:hover {
+  background: var(--background);
+  border-color: var(--control-border);
+}
+a.place-card:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.place-card strong {
+  font-family: var(--font-heading);
+}
+.place-card .muted {
+  font-size: 13px;
+  margin-top: 3px;
+}
+.place-card-divider {
+  display: none;
+}
+.tagged-places[data-single-place="true"] .place-card {
+  min-block-size: 44px;
+  padding: 7px 10px;
+  gap: 8px;
+}
+.tagged-places[data-single-place="true"] [data-slot="skeleton"] {
+  min-block-size: 44px;
+}
+.tagged-places[data-single-place="true"] .place-pin {
+  inline-size: 28px;
+  block-size: 28px;
+  flex-shrink: 0;
+}
+.tagged-places[data-single-place="true"] .place-card-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.tagged-places[data-single-place="true"]
+  .place-card-copy
+  > :is(strong, .muted) {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tagged-places[data-single-place="true"] .place-card-copy > strong {
+  flex-shrink: 0;
+  max-inline-size: 100%;
+}
+.tagged-places[data-single-place="true"]
+  .place-card-copy:has(> .muted)
+  > strong {
+  max-inline-size: 70%;
+}
+.tagged-places[data-single-place="true"] .place-card-divider {
+  display: inline;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.tagged-places[data-single-place="true"] .place-card-copy > .muted {
+  margin-top: 0;
+}
+.place-pin {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--accent-soft);
+  border-radius: var(--radius);
+}
+.place-pin,
+.place-card > svg:last-of-type {
+  color: var(--accent);
+}
+.tagged-places .place-attribution {
+  margin-top: 10px;
+  text-align: start;
+  /* Google Maps text attribution requires one of its approved colors. */
+  color: #5e5e5e;
+}
+.tagged-places small {
+  overflow-wrap: anywhere;
 }
 .detail-body .insight-meta {
   gap: 4px 8px;
