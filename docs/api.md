@@ -84,10 +84,10 @@ The shared author object is `{ id, displayName, cohort, avatarUrl }`: `displayNa
 | `placeCount` | Nonnegative integer count of tagged places | Feed only |
 | `body` | Full stored body string | Details only |
 | `sourceUrl` | Absolute HTTP(S) URL string or `null` | Details only |
-| `places` | Array of `{ googlePlaceId: string }`, in saved `position` order; empty when none | Details only |
+| `places` | Array of `{ googlePlaceId: string }`, in saved `position` order; empty when none | Feed and details |
 | `isAuthor` | Whether the signed-in viewer is the author | Details only |
 
-Create and edit responses use the details shape. Feed items do not expose place IDs or full detail-only fields.
+Create and edit responses use the details shape. The feed's `placeCount` equals the length of `places`.
 
 ### Insight write validation
 
@@ -162,11 +162,11 @@ Returns 200 with the [details shape](#insight-response-shapes), or 404 if the in
 Permanently deletes the insight and cascades to its category, city, place, and vote associations. Reusable place records remain. Returns 204 without a body, 403 for a non-author, or 404 if the insight does not exist. Repeating a successful deletion returns 404.
 
 ## Places
-Use the insight routes to save place IDs. The API exposes place IDs in insight details and a place count in the feed. The Create insight form calls Google directly for autocomplete. The browser resolves card details directly with Google when an insight opens. See [Places notes](architecture.md#places-notes).
+Use the insight routes to save place IDs. Feed and detail responses both include the IDs. The Create insight form calls Google directly for autocomplete. The browser resolves card details directly with Google when a feed card comes into view or the insight dialog opens. See [Places notes](architecture.md#places-notes).
 
 - Create or reuse a place by its unique `googlePlaceId`, including when simultaneous saves reference the same ID. Place IDs are opaque nonempty strings; the API does not call Google to verify them.
-- Save insight-place associations in the supplied array order and return them in that order in details. Reordering an edited array changes that order.
-- Names, addresses, and other Google detail fields are not accepted in insight requests. The feed returns only a place count; details return only the ordered place IDs.
+- Save insight-place associations in the supplied array order and return them in that order in both the feed and details. Reordering an edited array changes that order.
+- Place objects contain only Google Place IDs. Insight requests reject names, addresses, and other Google detail fields.
 
 ## Voting
 `PUT` and `DELETE` on `/api/insights/:id/vote` require a session and the mutation Origin check. Authors can upvote their own insights.

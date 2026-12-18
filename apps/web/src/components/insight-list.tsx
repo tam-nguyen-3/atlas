@@ -2,15 +2,18 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import type { InsightFeedItem } from "@atlas/shared";
 import { InsightActions, InsightMetadata } from "./insight";
 import { InsightMenu } from "./insight-menu";
+import { TaggedPlaces } from "./tagged-places";
 import { Button } from "./ui/button";
 import { pageNumbers } from "@/lib/browse-state";
 
 export function InsightRows({
   items,
   open,
+  pausePlaces,
 }: {
   items: InsightFeedItem[];
   open: (element: HTMLElement) => void;
+  pausePlaces: boolean;
 }) {
   const location = useRouterState({ select: (state) => state.location });
   const to = location.pathname === "/profile" ? "/profile" : "/browse";
@@ -66,6 +69,11 @@ export function InsightRows({
                 </span>
               </Link>
             </InsightActions>
+            <TaggedPlaces
+              places={insight.places}
+              loadOnView
+              paused={pausePlaces}
+            />
           </div>
         </article>
       ))}

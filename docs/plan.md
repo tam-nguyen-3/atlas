@@ -21,6 +21,7 @@ Review notes for the [shell](design/foundation-verification.md), [Browse](design
 - [x] **Agent** — Add optional tagging for up to 10 places in Create insight and verify it with mocked Google responses. See the [review map](design/google-places-verification.md#review-map).
 - [ ] **You** — Verify live autocomplete with a restricted key. See the [live Google check](design/google-places-verification.md#live-google-check).
 - [x] **Agent** — Render [place cards](design/google-places-verification.md#place-card-review-map) with attribution and a fallback for failed lookups.
+- [x] **Agent** — Show the same carousel in Browse and My insights and load feed cards as they come into view.
 - [ ] **You** — Verify cards with a restricted Google key.
 - [ ] **Agent** — Add place tagging to Edit. Follow the [Places notes](architecture.md#places-notes).
 

@@ -36,6 +36,7 @@ function common(row: Row) {
     categories: row.categories,
     cities: row.cities,
     author: row.author,
+    places: row.places,
     upvoteCount: row.upvoteCount,
     viewerHasUpvoted: row.viewerHasUpvoted,
     createdAt: row.createdAt.toISOString(),
@@ -47,7 +48,6 @@ function detail(row: Row, viewerId: string): InsightDetail {
     ...common(row),
     body: row.body,
     sourceUrl: row.sourceUrl,
-    places: row.places,
     isAuthor: row.authorId === viewerId,
   };
 }

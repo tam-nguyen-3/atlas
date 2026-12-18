@@ -47,7 +47,7 @@ Leave the API terminal running. Use `mise exec -- pnpm ...` if your shell does n
 | 27–30 | Reader edits/deletes return 403. Sign out and sign back in as the author. |
 | 31–34 | Delete both insights with 204; retrieving the deleted one returns 404; sign out. |
 
-All API responses must include `Cache-Control: no-store`. Feed items contain `bodyPreview` and `placeCount`; details contain `body`, `sourceUrl`, ordered `places`, and `isAuthor`.
+All API responses must include `Cache-Control: no-store`. Both feed items and details contain ordered `places`. Feed items also contain `bodyPreview` and `placeCount`. Details also contain `body`, `sourceUrl`, and `isAuthor`.
 
 The final requests remove both insights. The two test accounts and reusable place records remain in `atlas_dev`, consistent with the API's deletion contract. Restarting at request 01 creates another pair of unique accounts. If you interrupt a run, finish its delete requests before restarting if you want to remove its insights.
 

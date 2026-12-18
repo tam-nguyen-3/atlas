@@ -1278,23 +1278,63 @@ nav {
   margin-top: 0;
 }
 .tagged-places {
+  --place-carousel-arrow-size: 44px;
   min-width: 0;
   padding-top: 9px;
 }
-.tagged-places .place-carousel-arrow {
+.place-carousel-controls:not(:has(> [aria-disabled="false"], > :focus)) {
   display: none;
 }
-@media (max-width: 767px) {
+.tagged-places .place-carousel-arrow {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  inline-size: var(--place-carousel-arrow-size);
+  block-size: var(--place-carousel-arrow-size);
+  min-block-size: var(--place-carousel-arrow-size);
+  padding: 0;
+  border-radius: 50%;
+}
+.place-carousel-arrow[data-direction="previous"] {
+  inset-inline-start: 0;
+}
+.place-carousel-arrow[data-direction="next"] {
+  inset-inline-end: 0;
+}
+.place-carousel-arrow svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.place-carousel-arrow:focus-visible {
+  outline-offset: 1px;
+}
+/* Keep the button focused when its direction hits the end of the track. */
+.place-carousel-arrow[aria-disabled="true"]:not(:focus) {
+  visibility: hidden;
+}
+.place-carousel-arrow[aria-disabled="true"] {
+  opacity: 0.65;
+}
+@media (width >= 48rem) {
+  .place-carousel-track:has(
+    > .place-carousel-controls > [aria-disabled="false"],
+    > .place-carousel-controls > :focus
+  ) {
+    padding-inline: calc(var(--place-carousel-arrow-size) + 3px);
+  }
+}
+@media (width >= 48rem) and (pointer: fine) {
+  .tagged-places {
+    --place-carousel-arrow-size: 30px;
+  }
+  .place-carousel-arrow svg {
+    inline-size: 17px;
+    block-size: 17px;
+  }
+}
+@media (width < 48rem) {
   .tagged-places .place-carousel-arrow {
-    display: inline-flex;
-    position: absolute;
-    z-index: 1;
-    inset-block-start: 50%;
-    translate: 0 -50%;
-    inline-size: 44px;
-    block-size: 44px;
-    padding: 0;
-    border-radius: 50%;
     box-shadow: 0 2px 6px var(--border);
   }
   .place-carousel-arrow[data-direction="previous"] {
@@ -1302,20 +1342,6 @@ nav {
   }
   .place-carousel-arrow[data-direction="next"] {
     inset-inline-end: -2px;
-  }
-  .place-carousel-arrow svg {
-    inline-size: 20px;
-    block-size: 20px;
-  }
-  .place-carousel-arrow:focus-visible {
-    outline-offset: 1px;
-  }
-  /* Keep the button focused when its direction hits the end of the track. */
-  .place-carousel-arrow[aria-disabled="true"]:not(:focus) {
-    visibility: hidden;
-  }
-  .place-carousel-arrow[aria-disabled="true"] {
-    opacity: 0.65;
   }
 }
 .place-card {
